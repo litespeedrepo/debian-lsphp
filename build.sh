@@ -6,7 +6,7 @@ EPACE='        '
 PHP_V=84
 
 PUSH_FLAG='OFF'
-lsapi_version=8.4
+lsapi_version=8.5
 version=""
 revision=""
 
