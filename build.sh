@@ -7,6 +7,12 @@ PHP_V=83
 
 PUSH_FLAG='OFF'
 lsapi_version=8.6
+main_lsapi_version=$(curl -fsSL --connect-timeout 5 --max-time 10 \
+    https://raw.githubusercontent.com/litespeedrepo/debian-lsphp/refs/heads/main/lsapi_version 2>/dev/null | tr -d '[:space:]')
+
+if [[ "$main_lsapi_version" =~ ^[0-9]+(\.[0-9]+)*$ ]]; then
+    lsapi_version=$main_lsapi_version
+fi
 version=""
 revision=""
 
