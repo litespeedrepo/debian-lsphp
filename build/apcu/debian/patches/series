@@ -1,0 +1,4 @@
+0002-Replace-XtOffsetOf-with-offsetof-for-PHP-8.6.patch
+0003-Fix-build-against-PHP-8.6-EMPTY_SWITCH_DEFAULT_CASE-.patch
+0004-Simplify-console-output-helpers-to-macros-over-php_e.patch
+0005-Remove-the-hugepage-test-that-cannot-be-skipped-with.patch
