@@ -4,20 +4,20 @@ Subject: Replace legacy zval_dtor() alias with zval_ptr_dtor_nogc()
 
 (cherry picked from commit d24528e190437a47b53582f5d0b246266546db3e)
 ---
- redis-6.3.0/cluster_library.c  |  46 +++++------
- redis-6.3.0/library.c          |  60 +++++++-------
- redis-6.3.0/redis.c            |   6 +-
- redis-6.3.0/redis_array.c      |  78 ++++++++---------
- redis-6.3.0/redis_array_impl.c | 184 ++++++++++++++++++++---------------------
- redis-6.3.0/redis_cluster.c    |  22 ++---
- redis-6.3.0/redis_commands.c   |  12 +--
- redis-6.3.0/redis_session.c    |   8 +-
+ cluster_library.c  |  46 +++++------
+ library.c          |  60 +++++++-------
+ redis.c            |   6 +-
+ redis_array.c      |  78 ++++++++---------
+ redis_array_impl.c | 184 ++++++++++++++++++++---------------------
+ redis_cluster.c    |  22 ++---
+ redis_commands.c   |  12 +--
+ redis_session.c    |   8 +-
  8 files changed, 208 insertions(+), 208 deletions(-)
 
-diff --git a/redis-6.3.0/cluster_library.c b/redis-6.3.0/cluster_library.c
+diff --git a/cluster_library.c b/cluster_library.c
 index 917843f..35a37bb 100644
---- a/redis-6.3.0/cluster_library.c
-+++ b/redis-6.3.0/cluster_library.c
+--- a/cluster_library.c
++++ b/cluster_library.c
 @@ -2010,12 +2010,12 @@ PHP_REDIS_API void cluster_sub_resp(INTERNAL_FUNCTION_PARAMETERS, redisCluster *
          if ((z_tmp = zend_hash_index_find(Z_ARRVAL(z_tab), 0)) == NULL ||
              strcasecmp(Z_STRVAL_P(z_tmp), sctx->kw) != 0
@@ -207,10 +207,10 @@ index 917843f..35a37bb 100644
  
                  /* Free our key and line */
                  efree(key);
-diff --git a/redis-6.3.0/library.c b/redis-6.3.0/library.c
+diff --git a/library.c b/library.c
 index d6af1b1..e5870ed 100644
---- a/redis-6.3.0/library.c
-+++ b/redis-6.3.0/library.c
+--- a/library.c
++++ b/library.c
 @@ -542,7 +542,7 @@ PHP_REDIS_API int redis_subscribe_response(INTERNAL_FUNCTION_PARAMETERS,
          zend_hash_str_update_mem(subs, Z_STRVAL_P(z_tmp), Z_STRLEN_P(z_tmp),
                                      &sctx->cb, sizeof(sctx->cb));
@@ -463,10 +463,10 @@ index d6af1b1..e5870ed 100644
              ZVAL_FALSE(&zret);
          }
      } else {
-diff --git a/redis-6.3.0/redis.c b/redis-6.3.0/redis.c
+diff --git a/redis.c b/redis.c
 index f300fb4..d0171ec 100644
---- a/redis-6.3.0/redis.c
-+++ b/redis-6.3.0/redis.c
+--- a/redis.c
++++ b/redis.c
 @@ -2227,7 +2227,7 @@ PHP_METHOD(Redis, exec)
          redis_sock->mode &= ~MULTI;
          redis_sock->watching = 0;
@@ -494,10 +494,10 @@ index f300fb4..d0171ec 100644
              ZVAL_NULL(return_value);
          }
  
-diff --git a/redis-6.3.0/redis_array.c b/redis-6.3.0/redis_array.c
+diff --git a/redis_array.c b/redis_array.c
 index ea4b3d7..ee4b8d7 100644
---- a/redis-6.3.0/redis_array.c
-+++ b/redis-6.3.0/redis_array.c
+--- a/redis_array.c
++++ b/redis_array.c
 @@ -66,17 +66,17 @@ redis_array_free(RedisArray *ra)
  
      /* Redis objects */
@@ -764,10 +764,10 @@ index ea4b3d7..ee4b8d7 100644
  
      ZVAL_ZVAL(z_iter, &z_args[0], 0, 1);
  }
-diff --git a/redis-6.3.0/redis_array_impl.c b/redis-6.3.0/redis_array_impl.c
+diff --git a/redis_array_impl.c b/redis_array_impl.c
 index a8d0687..90e592f 100644
---- a/redis-6.3.0/redis_array_impl.c
-+++ b/redis-6.3.0/redis_array_impl.c
+--- a/redis_array_impl.c
++++ b/redis_array_impl.c
 @@ -202,7 +202,7 @@ RedisArray *ra_load_array(const char *name) {
          array_init(&z_tmp);
          sapi_module.treat_data(PARSE_STRING, estrdup(iptr), &z_tmp);
@@ -1284,10 +1284,10 @@ index a8d0687..90e592f 100644
  }
  
  void
-diff --git a/redis-6.3.0/redis_cluster.c b/redis-6.3.0/redis_cluster.c
+diff --git a/redis_cluster.c b/redis_cluster.c
 index 427987f..6f5939d 100644
---- a/redis-6.3.0/redis_cluster.c
-+++ b/redis-6.3.0/redis_cluster.c
+--- a/redis_cluster.c
++++ b/redis_cluster.c
 @@ -293,7 +293,7 @@ void redis_cluster_load(redisCluster *c, char *name, int name_len) {
      if ((z_value = zend_hash_str_find(Z_ARRVAL(z_seeds), name, name_len)) != NULL) {
          ht_seeds = Z_ARRVAL_P(z_value);
@@ -1385,10 +1385,10 @@ index 427987f..6f5939d 100644
              ZVAL_NULL(return_value);
          }
  
-diff --git a/redis-6.3.0/redis_commands.c b/redis-6.3.0/redis_commands.c
+diff --git a/redis_commands.c b/redis_commands.c
 index 9b4d4bb..2536691 100644
---- a/redis-6.3.0/redis_commands.c
-+++ b/redis-6.3.0/redis_commands.c
+--- a/redis_commands.c
++++ b/redis_commands.c
 @@ -3809,7 +3809,7 @@ int redis_sort_cmd(INTERNAL_FUNCTION_PARAMETERS, RedisSock *redis_sock,
          if (slot) {
              php_error_docref(NULL, E_WARNING,
@@ -1443,10 +1443,10 @@ index 9b4d4bb..2536691 100644
  
      // Push our length and command
      *cmd_len = cmdstr.len;
-diff --git a/redis-6.3.0/redis_session.c b/redis-6.3.0/redis_session.c
+diff --git a/redis_session.c b/redis_session.c
 index 4628dc1..b5c1dc6 100644
---- a/redis-6.3.0/redis_session.c
-+++ b/redis-6.3.0/redis_session.c
+--- a/redis_session.c
++++ b/redis_session.c
 @@ -494,7 +494,7 @@ PS_OPEN_FUNC(redis)
                      ZVAL_ZVAL(&context, zv, 1, 0);
                  }

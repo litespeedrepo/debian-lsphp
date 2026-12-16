@@ -1,3 +1,8 @@
+0001-Add-igbinary-as-optional-dependency-to-package-.xml.patch
+0002-Replace-legacy-zval_is_true-alias-with-zend_is_true.patch
+0003-Replace-legacy-zval_dtor-alias-with-zval_ptr_dtor_no.patch
+0004-Replace-legacy-ZEND_WRONG_PARAM_COUNT-alias-with-zen.patch
+0005-Replace-lagcy-WRONG_PARAM_COUNT-macro-with-its-defin.patch
 0006-Fix-compilation-against-PHP-8.6-session-save_path-is.patch
 0007-Tiny-refactor-of-8.6-save-path-compatibility.patch
 0008-Fix-PHP-8.6-builds.patch

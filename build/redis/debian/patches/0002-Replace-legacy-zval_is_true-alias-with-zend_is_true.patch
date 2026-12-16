@@ -4,15 +4,15 @@ Subject: Replace legacy zval_is_true() alias with zend_is_true()
 
 (cherry picked from commit 8e1c2789a4e192907f20ce8ffbf4390b7ac4f649)
 ---
- redis-6.3.0/cluster_library.c |  4 ++--
- redis-6.3.0/library.c         |  2 +-
- redis-6.3.0/redis_commands.c  | 46 +++++++++++++++++++++----------------------
+ cluster_library.c |  4 ++--
+ library.c         |  2 +-
+ redis_commands.c  | 46 +++++++++++++++++++++----------------------
  3 files changed, 26 insertions(+), 26 deletions(-)
 
-diff --git a/redis-6.3.0/cluster_library.c b/redis-6.3.0/cluster_library.c
+diff --git a/cluster_library.c b/cluster_library.c
 index 96def05..917843f 100644
---- a/redis-6.3.0/cluster_library.c
-+++ b/redis-6.3.0/cluster_library.c
+--- a/cluster_library.c
++++ b/cluster_library.c
 @@ -2867,9 +2867,9 @@ PHP_REDIS_API void cluster_mset_resp(INTERNAL_FUNCTION_PARAMETERS, redisCluster
      // Set our return if it's the last call
      if (mctx->last) {
@@ -25,10 +25,10 @@ index 96def05..917843f 100644
          }
          efree(mctx->z_multi);
      }
-diff --git a/redis-6.3.0/library.c b/redis-6.3.0/library.c
+diff --git a/library.c b/library.c
 index 7effbd2..d6af1b1 100644
---- a/redis-6.3.0/library.c
-+++ b/redis-6.3.0/library.c
+--- a/library.c
++++ b/library.c
 @@ -3047,7 +3047,7 @@ redis_sock_configure(RedisSock *redis_sock, HashTable *opts)
                  redis_sock->persistent_id = zval_get_string(val);
                  redis_sock->persistent = 1;
@@ -38,10 +38,10 @@ index 7effbd2..d6af1b1 100644
              }
          } else if (zend_string_equals_literal_ci(zkey, "maxRetries")) {
              if (Z_TYPE_P(val) != IS_LONG || Z_LVAL_P(val) < 0) {
-diff --git a/redis-6.3.0/redis_commands.c b/redis-6.3.0/redis_commands.c
+diff --git a/redis_commands.c b/redis_commands.c
 index 8fe055f..9b4d4bb 100644
---- a/redis-6.3.0/redis_commands.c
-+++ b/redis-6.3.0/redis_commands.c
+--- a/redis_commands.c
++++ b/redis_commands.c
 @@ -490,7 +490,7 @@ redis_failover_cmd(INTERNAL_FUNCTION_PARAMETERS, RedisSock *redis_sock,
                  } else if (zend_string_equals_literal_ci(zkey, "port")) {
                      port = zval_get_long(z_ele);
