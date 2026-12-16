@@ -11,10 +11,10 @@ value is a non-NULL zero-length string and must still be treated as no
 callback, and the name is duplicated rather than refcounted since the
 ini string may be persistent.
 ---
- msgpack-3.0.1/msgpack_unpack.c | 10 ++++++++++
+ msgpack_unpack.c | 10 ++++++++++
  1 file changed, 10 insertions(+)
 
-diff --git a/msgpack-3.0.1/msgpack_unpack.c b/msgpack-3.0.1/msgpack_unpack.c
+diff --git a/msgpack_unpack.c b/msgpack_unpack.c
 index 88387e5..07275a9 100644
 --- a/msgpack_unpack.c
 +++ b/msgpack_unpack.c

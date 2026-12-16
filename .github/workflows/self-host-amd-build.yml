@@ -21,8 +21,8 @@ on:
           - '"msgpack"'
           - '"memcached"'
           - '"redis"'
-          - '"lsphp","imap","pspell","pear","apcu","igbinary","imagick","ioncube","mailparse","msgpack","memcached","redis"'
-          - '"imap","pear","pspell","apcu","igbinary","imagick","ioncube","mailparse","msgpack","memcached","redis"'
+          - '"lsphp","imap","pspell","pear","apcu","igbinary","imagick","mailparse","msgpack","memcached","redis"'
+          - '"imap","pear","pspell","apcu","igbinary","imagick","mailparse","msgpack","memcached","redis"'
       version:
         description: 'version number'
         type: number

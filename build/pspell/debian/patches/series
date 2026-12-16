@@ -1,2 +1,1 @@
-0001-Build-only-for-PHP-8.4-and-higher.patch
 0002-use-offsetof-instead-of-XtOffsetOf.patch
