@@ -14,14 +14,14 @@ sidesteps php_verror() altogether and works on all supported versions.
 
 Co-Authored-By: Claude Opus 4.8 (1M context) <noreply@anthropic.com>
 ---
- apcu-5.1.28/apc.c | 21 ---------------------
- apcu-5.1.28/apc.h | 14 ++++++++++----
+ apc.c | 21 ---------------------
+ apc.h | 14 ++++++++++----
  2 files changed, 10 insertions(+), 25 deletions(-)
 
-diff --git a/apcu-5.1.28/apc.c b/apcu-5.1.28/apc.c
+diff --git a/apc.c b/apc.c
 index e2d039c..c6f4f16 100644
---- a/apcu-5.1.28/apc.c
-+++ b/apcu-5.1.28/apc.c
+--- a/apc.c
++++ b/apc.c
 @@ -34,27 +34,6 @@
  #include "apc_globals.h"
  #include "php.h"
@@ -50,10 +50,10 @@ index e2d039c..c6f4f16 100644
  HashTable* apc_flip_hash(HashTable *hash) {
  	zval data, *entry;
  	HashTable *new_hash;
-diff --git a/apcu-5.1.28/apc.h b/apcu-5.1.28/apc.h
+diff --git a/apc.h b/apc.h
 index 18ed5ed..becd512 100644
---- a/apcu-5.1.28/apc.h
-+++ b/apcu-5.1.28/apc.h
+--- a/apc.h
++++ b/apc.h
 @@ -78,10 +78,16 @@
  #endif
  

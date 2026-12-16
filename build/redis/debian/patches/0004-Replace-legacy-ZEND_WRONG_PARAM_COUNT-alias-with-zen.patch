@@ -1,0 +1,73 @@
+From: Niels Dossche <7771979+ndossche@users.noreply.github.com>
+Date: Sat, 15 Nov 2025 12:35:49 +0100
+Subject: Replace legacy ZEND_WRONG_PARAM_COUNT() alias with
+ zend_wrong_param_count()
+
+(cherry picked from commit 7d4fa6137c0bbea8cc3357a7fed45757c558fee6)
+---
+ redis-6.3.0/redis.c         | 6 +++---
+ redis-6.3.0/redis_cluster.c | 6 +++---
+ 2 files changed, 6 insertions(+), 6 deletions(-)
+
+diff --git a/redis-6.3.0/redis.c b/redis-6.3.0/redis.c
+index d0171ec..41e950f 100644
+--- a/redis-6.3.0/redis.c
++++ b/redis-6.3.0/redis.c
+@@ -1270,7 +1270,7 @@ PHP_METHOD(Redis, sPop)
+     } else if (ZEND_NUM_ARGS() == 2) {
+         REDIS_PROCESS_KW_CMD("SPOP", redis_key_long_cmd, redis_sock_read_multibulk_reply);
+     } else {
+-        ZEND_WRONG_PARAM_COUNT();
++        zend_wrong_param_count();
+     }
+ 
+ }
+@@ -1853,7 +1853,7 @@ PHP_METHOD(Redis, zPopMax)
+     } else if (ZEND_NUM_ARGS() == 2) {
+         REDIS_PROCESS_KW_CMD("ZPOPMAX", redis_key_long_cmd, redis_mbulk_reply_zipped_keys_dbl);
+     } else {
+-        ZEND_WRONG_PARAM_COUNT();
++        zend_wrong_param_count();
+     }
+ }
+ /* }}} */
+@@ -1866,7 +1866,7 @@ PHP_METHOD(Redis, zPopMin)
+     } else if (ZEND_NUM_ARGS() == 2) {
+         REDIS_PROCESS_KW_CMD("ZPOPMIN", redis_key_long_cmd, redis_mbulk_reply_zipped_keys_dbl);
+     } else {
+-        ZEND_WRONG_PARAM_COUNT();
++        zend_wrong_param_count();
+     }
+ }
+ /* }}} */
+diff --git a/redis-6.3.0/redis_cluster.c b/redis-6.3.0/redis_cluster.c
+index 6f5939d..3c16c2c 100644
+--- a/redis-6.3.0/redis_cluster.c
++++ b/redis-6.3.0/redis_cluster.c
+@@ -997,7 +997,7 @@ PHP_METHOD(RedisCluster, spop) {
+     } else if (ZEND_NUM_ARGS() == 2) {
+         CLUSTER_PROCESS_KW_CMD("SPOP", redis_key_long_cmd, cluster_mbulk_resp, 0);
+     } else {
+-        ZEND_WRONG_PARAM_COUNT();
++        zend_wrong_param_count();
+     }
+ }
+ /* }}} */
+@@ -1757,7 +1757,7 @@ PHP_METHOD(RedisCluster, zpopmax) {
+     } else if (ZEND_NUM_ARGS() == 2) {
+         CLUSTER_PROCESS_KW_CMD("ZPOPMAX", redis_key_long_cmd, cluster_mbulk_zipdbl_resp, 0);
+     } else {
+-        ZEND_WRONG_PARAM_COUNT();
++        zend_wrong_param_count();
+     }
+ }
+ /* }}} */
+@@ -1769,7 +1769,7 @@ PHP_METHOD(RedisCluster, zpopmin) {
+     } else if (ZEND_NUM_ARGS() == 2) {
+         CLUSTER_PROCESS_KW_CMD("ZPOPMIN", redis_key_long_cmd, cluster_mbulk_zipdbl_resp, 0);
+     } else {
+-        ZEND_WRONG_PARAM_COUNT();
++        zend_wrong_param_count();
+     }
+ }
+ /* }}} */

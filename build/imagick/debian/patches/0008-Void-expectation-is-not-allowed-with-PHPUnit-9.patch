@@ -1,0 +1,20 @@
+From: =?utf-8?q?David_Pr=C3=A9vot?= <taffit@debian.org>
+Date: Mon, 21 Dec 2020 09:37:41 -0400
+Subject: Void expectation is not allowed with PHPUnit 9
+
+Bug-Debian: https://bugs.debian.org/977824
+---
+ imagick-3.8.1/tests/bug_72226.phpt | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/imagick-3.8.1/tests/bug_72226.phpt b/imagick-3.8.1/tests/bug_72226.phpt
+index e985010..48b140e 100644
+--- a/imagick-3.8.1/tests/bug_72226.phpt
++++ b/imagick-3.8.1/tests/bug_72226.phpt
+@@ -22,4 +22,5 @@ if (class_exists('ImagickKernelException', false) == true) {
+ }
+ 
+ ?>
+---EXPECTF--
++--EXPECTREGEX--
++^$

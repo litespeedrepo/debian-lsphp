@@ -1,0 +1,33 @@
+From: =?utf-8?b?T25kxZllaiBTdXLDvQ==?= <ondrej@sury.org>
+Date: Sat, 21 Nov 2026 07:38:29 +0100
+Subject: Replace XtOffsetOf() and INI_STR() removed in PHP 8.6
+
+---
+ php_imap.c | 7 ++++++-
+ 1 file changed, 6 insertions(+), 1 deletion(-)
+
+diff --git a/php_imap.c b/php_imap.c
+index df2f8dd..9637a5f 100644
+--- a/php_imap.c
++++ b/php_imap.c
+@@ -76,6 +76,11 @@ MAILSTREAM DEFAULTPROTO;
+ 
+ #include "php_imap_arginfo.h"
+ 
++/* The INI_*() macros were removed in PHP 8.6 */
++#ifndef INI_STR
++# define INI_STR(name) zend_ini_string_literal(name)
++#endif
++
+ #if defined(__GNUC__) && __GNUC__ >= 4
+ # define PHP_IMAP_EXPORT __attribute__ ((visibility("default")))
+ #else
+@@ -460,7 +465,7 @@ PHP_MINIT_FUNCTION(imap)
+ 	php_imap_ce->create_object = imap_object_create;
+ 
+ 	memcpy(&imap_object_handlers, &std_object_handlers, sizeof(zend_object_handlers));
+-	imap_object_handlers.offset = XtOffsetOf(php_imap_object, std);
++	imap_object_handlers.offset = offsetof(php_imap_object, std);
+ 	imap_object_handlers.get_constructor = imap_object_get_constructor;
+ 	imap_object_handlers.free_obj = imap_object_destroy;
+ 	imap_object_handlers.clone_obj = NULL;

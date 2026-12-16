@@ -1,0 +1,33 @@
+From: michael-grunder <michael.grunder@gmail.com>
+Date: Thu, 26 Mar 2026 10:29:06 -0700
+Subject: Tiny refactor of 8.6 save path compatibility
+
+When `save_path` is a `zend_string` we don't have to calculate the
+length.
+
+(cherry picked from commit 9a170831254c9743386df54b6d81f2d3364949f6)
+---
+ redis_session.c | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/redis_session.c b/redis_session.c
+index 48dfd3b..de67588 100644
+--- a/redis_session.c
++++ b/redis_session.c
+@@ -426,13 +426,15 @@ PS_OPEN_FUNC(redis)
+ 
+ #if PHP_VERSION_ID >= 80600
+     const char *save_path_str = ZSTR_VAL(save_path);
++    size_t save_path_len = ZSTR_LEN(save_path);
+ #else
+     const char *save_path_str = save_path;
++    size_t save_path_len = strlen(save_path);
+ #endif
+ 
+     redis_pool *pool = ecalloc(1, sizeof(*pool));
+ 
+-    for (i = 0, j = 0, path_len = strlen(save_path_str); i < path_len; i = j + 1) {
++    for (i = 0, j = 0, path_len = save_path_len; i < path_len; i = j + 1) {
+         /* find beginning of url */
+         while ( i< path_len && (isspace(save_path_str[i]) || save_path_str[i] == ','))
+             i++;

@@ -1,1 +1,6 @@
-0002-use-zend-smart-string.patch
+0001-E_STRICT-is-deprecated-in-8.4.patch
+0002-use-Zend-zend_smart_string.h.patch
+0003-fix-tests-for-8.5.0beta2.patch
+0004-The-zval_dtor-alias-of-zval_ptr_dtor_nogc-has-been-r.patch
+0005-Fix-build-with-PHP-8.6-unserialize_callback_func-is-.patch
+0006-Add-test-for-unserialize_callback_func-on-PHP-8.6.patch

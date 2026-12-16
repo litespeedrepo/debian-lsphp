@@ -1,0 +1,25 @@
+From: Niels Dossche <7771979+ndossche@users.noreply.github.com>
+Date: Sat, 15 Nov 2025 12:37:28 +0100
+Subject: Replace lagcy WRONG_PARAM_COUNT macro with its definition
+
+Depending on the version this can either throw or not, so we don't port
+over the RETURN_THROWS() part of its definition.
+
+(cherry picked from commit 3401462e00fc48c45466287eb88552462930c13a)
+---
+ redis-6.3.0/redis_cluster.c | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/redis-6.3.0/redis_cluster.c b/redis-6.3.0/redis_cluster.c
+index 3c16c2c..59135be 100644
+--- a/redis-6.3.0/redis_cluster.c
++++ b/redis-6.3.0/redis_cluster.c
+@@ -2580,7 +2580,7 @@ PHP_METHOD(RedisCluster, acl) {
+ 
+     /* ACL in cluster needs a slot argument, and then at least the op */
+     if (argc < 2) {
+-        WRONG_PARAM_COUNT;
++        zend_wrong_param_count();
+         RETURN_FALSE;
+     }
+ 

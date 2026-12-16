@@ -1,0 +1,218 @@
+From: michael-grunder <michael.grunder@gmail.com>
+Date: Sat, 25 Jul 2026 15:18:30 -0700
+Subject: Fix session handlers for php 8.6.0
+
+PHP 8.6 is making session strict mode the default. This slightly changes
+the semantics around session ids.
+
+This fix mostly just allows us to disable strict mode for our tests
+which need to use their own ids to confirm locking functionality.
+
+Also we add some logic to the session handlers to keep track of if we
+need to generate an ID which should allow us to preserve lazy write
+semantics.
+
+Fixes #2898
+
+(cherry picked from commit f5460cc2510d10bc85514ef2744ba6ed5969f5e5)
+---
+ cluster_library.h        |  3 +++
+ redis_session.c          | 47 +++++++++++++++++++++++++-----------
+ tests/SessionHelpers.php | 11 ++++++++-
+ tests/startSession.php   |  6 ++++-
+ 4 files changed, 51 insertions(+), 16 deletions(-)
+
+diff --git a/cluster_library.h b/cluster_library.h
+index 817ecc2..bf6bdf1 100644
+--- a/cluster_library.h
++++ b/cluster_library.h
+@@ -191,6 +191,9 @@ typedef struct redisCluster {
+     /* RedisCluster failover options (never, on error, to load balance) */
+     short failover;
+ 
++    /* Whether the current session read found no backing key */
++    zend_bool session_key_missing;
++
+     /* Hash table of seed host/ports */
+     HashTable *seeds;
+ 
+diff --git a/redis_session.c b/redis_session.c
+index 80c806e..7696fac 100644
+--- a/redis_session.c
++++ b/redis_session.c
+@@ -85,7 +85,7 @@ typedef struct {
+ 
+     redis_pool_member *head;
+     redis_session_lock_status lock_status;
+-
++    zend_bool session_key_missing;
+ } redis_pool;
+ 
+ // static char *session_conf_string(HashTable *ht, const char *key, size_t keylen) {
+@@ -711,18 +711,22 @@ PS_UPDATE_TIMESTAMP_FUNC(redis)
+ {
+     char *cmd, *response;
+     int cmd_len, response_len;
++    zend_bool res, missing;
+ 
+     const char *skey = ZSTR_VAL(key);
+     size_t skeylen = ZSTR_LEN(key);
+ 
+     if (!skeylen) return FAILURE;
+ 
+-    /* No need to update the session timestamp if we've already done so */
+-    if (zend_ini_long_literal("redis.session.early_refresh")) {
++    redis_pool *pool = PS_GET_MOD_DATA();
++
++    /* GETEX already refreshed an existing session during the read */
++    if (zend_ini_long_literal("redis.session.early_refresh") &&
++        !pool->session_key_missing
++    ) {
+         return SUCCESS;
+     }
+ 
+-    redis_pool *pool = PS_GET_MOD_DATA();
+     redis_pool_member *rpm = redis_pool_get_sock(pool, skey);
+     RedisSock *redis_sock = rpm ? rpm->redis_sock : NULL;
+     if (!redis_sock) {
+@@ -743,13 +747,16 @@ PS_UPDATE_TIMESTAMP_FUNC(redis)
+ 
+     efree(cmd);
+ 
+-    if (response_len == 2 && response[0] == ':') {
+-        efree(response);
+-        return SUCCESS;
+-    } else {
+-        efree(response);
+-        return FAILURE;
++    res = response_len == 2 && response[0] == ':';
++    missing = res && response[1] == '0';
++
++    efree(response);
++
++    if (missing) {
++        return ps_write_redis(mod_data, key, val, maxlifetime);
+     }
++
++    return res ? SUCCESS : FAILURE;
+ }
+ /* }}} */
+ 
+@@ -811,7 +818,9 @@ PS_READ_FUNC(redis)
+         return FAILURE;
+     }
+ 
+-    if (resp_len < 0) {
++    pool->session_key_missing = resp_len < 0;
++
++    if (pool->session_key_missing) {
+         *val = ZSTR_EMPTY_ALLOC();
+     } else {
+         compressed_free = session_uncompress_data(redis_sock, resp, resp_len, &compressed_buf, &compressed_len);
+@@ -1199,8 +1208,10 @@ PS_UPDATE_TIMESTAMP_FUNC(rediscluster) {
+     int cmdlen, skeylen;
+     short slot;
+ 
+-    /* No need to update the session timestamp if we've already done so */
+-    if (zend_ini_long_literal("redis.session.early_refresh")) {
++    /* GETEX already refreshed an existing session during the read */
++    if (zend_ini_long_literal("redis.session.early_refresh") &&
++        !c->session_key_missing
++    ) {
+         return SUCCESS;
+     }
+ 
+@@ -1228,9 +1239,15 @@ PS_UPDATE_TIMESTAMP_FUNC(rediscluster) {
+         return FAILURE;
+     }
+ 
++    zend_bool missing = reply->type == TYPE_INT && reply->integer == 0;
++
+     /* Clean up */
+     cluster_free_reply(reply, 1);
+ 
++    if (missing) {
++        return ps_write_rediscluster(mod_data, key, val, maxlifetime);
++    }
++
+     return SUCCESS;
+ }
+ /* }}} */
+@@ -1277,7 +1294,9 @@ PS_READ_FUNC(rediscluster) {
+     }
+ 
+     /* Push reply value to caller */
+-    if (reply->str == NULL) {
++    c->session_key_missing = reply->len == -1;
++
++    if (c->session_key_missing) {
+         *val = ZSTR_EMPTY_ALLOC();
+     } else {
+         compressed_free = session_uncompress_data(c->flags, reply->str, reply->len, &compressed_buf, &compressed_len);
+diff --git a/tests/SessionHelpers.php b/tests/SessionHelpers.php
+index c2fa120..aa42746 100644
+--- a/tests/SessionHelpers.php
++++ b/tests/SessionHelpers.php
+@@ -77,6 +77,8 @@ class Runner {
+         'data' => '',
+         'lifetime' => 1440,
+         'compression' => 'none',
++        'strict-mode' => false,
++        'early-refresh' => false,
+     ];
+ 
+     private $prefix = NULL;
+@@ -174,6 +176,14 @@ class Runner {
+         return $this->set('compression', $compression);
+     }
+ 
++    public function strictMode(bool $enabled): self {
++        return $this->set('strict-mode', $enabled);
++    }
++
++    public function earlyRefresh(bool $enabled): self {
++        return $this->set('early-refresh', $enabled);
++    }
++
+     protected function validateArgs(array $required) {
+         foreach ($required as $req) {
+             if ( ! isset($this->args[$req]) || $this->args[$req] === null)
+@@ -242,7 +252,6 @@ class Runner {
+ 
+     public function output(?int $timeout = NULL): ?string {
+         if ($this->output) {
+-            var_dump("early return");
+             return $this->output;
+         }
+ 
+diff --git a/tests/startSession.php b/tests/startSession.php
+index b4e34a9..f1a3870 100644
+--- a/tests/startSession.php
++++ b/tests/startSession.php
+@@ -4,7 +4,7 @@ error_reporting(E_ERROR | E_WARNING);
+ $opt = getopt('', [
+     'handler:', 'save-path:', 'id:', 'sleep:', 'max-execution-time:' ,
+     'locking-enabled:', 'lock-wait-time:', 'lock-retries:', 'lock-expires:',
+-    'data:', 'lifetime:', 'compression:'
++    'data:', 'lifetime:', 'compression:', 'strict-mode:', 'early-refresh:'
+ ]);
+ 
+ $handler = $opt['handler'] ?? NULL;
+@@ -19,6 +19,8 @@ $lifetime = $opt['lifetime'] ?? 0;
+ $locking_enabled = $opt['locking-enabled'] ?? NULL;
+ $lock_wait_time = $opt['lock-wait-time'] ?? 0;
+ $compression = $opt['compression'] ?? NULL;
++$strict_mode = !!($opt['strict-mode'] ?? false);
++$early_refresh = !!($opt['early-refresh'] ?? false);
+ 
+ if ( ! $handler) {
+     fprintf(STDERR, "--handler is required\n");
+@@ -37,6 +39,8 @@ ini_set('session.gc_maxlifetime', $lifetime);
+ ini_set("{$handler}.session.locking_enabled", $locking_enabled);
+ ini_set("{$handler}.session.lock_wait_time", $lock_wait_time);
+ ini_set('redis.session.compression', $compression);
++ini_set('session.use_strict_mode', $strict_mode);
++ini_set('redis.session.early_refresh', $early_refresh);
+ 
+ session_id($id);
+ $status = session_start();

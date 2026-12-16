@@ -1,0 +1,8 @@
+0006-Fix-compilation-against-PHP-8.6-session-save_path-is.patch
+0007-Tiny-refactor-of-8.6-save-path-compatibility.patch
+0008-Fix-PHP-8.6-builds.patch
+0009-Use-zend_bin2hex.patch
+0010-Fix-session-handlers-for-php-8.6.0.patch
+0011-missing-compat-macro.patch
+0012-Define-ZEND_UNREACHABLE-for-PHP-7.4.patch
+0013-Add-msgpack-as-optional-dependency-to-package.xml.patch

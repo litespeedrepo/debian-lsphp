@@ -1,0 +1,24 @@
+From: =?utf-8?b?T25kxZllaiBTdXLDvQ==?= <ondrej@sury.org>
+Date: Sat, 21 Nov 2026 21:38:39 +0100
+Subject: Define ZEND_UNREACHABLE() for PHP 7.4
+
+---
+ common.h | 5 +++++
+ 1 file changed, 5 insertions(+)
+
+diff --git a/common.h b/common.h
+index 2ede54c..ecd6875 100644
+--- a/common.h
++++ b/common.h
+@@ -68,6 +68,11 @@
+ 
+ #include "backoff.h"
+ 
++/* ZEND_UNREACHABLE() was added in PHP 8.0 */
++#ifndef ZEND_UNREACHABLE
++# define ZEND_UNREACHABLE() ZEND_ASSUME(0)
++#endif
++
+ typedef enum {
+     REDIS_SOCK_STATUS_FAILED = -1,
+     REDIS_SOCK_STATUS_DISCONNECTED,

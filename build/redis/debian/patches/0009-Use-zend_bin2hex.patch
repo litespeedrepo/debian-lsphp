@@ -1,0 +1,55 @@
+From: Remi Collet <remi@remirepo.net>
+Date: Thu, 23 Jul 2026 16:23:59 +0200
+Subject: Use zend_bin2hex
+
+---
+ library.c | 4 ++++
+ library.h | 2 +-
+ redis.c   | 4 ++++
+ 3 files changed, 9 insertions(+), 1 deletion(-)
+
+diff --git a/library.c b/library.c
+index ca0d08e..99228cf 100644
+--- a/library.c
++++ b/library.c
+@@ -876,7 +876,11 @@ static zend_string *redis_hash_auth(zend_string *user, zend_string *pass) {
+     efree(ctx);
+ 
+     hex = zend_string_safe_alloc(ops->digest_size, 2, 0, 0);
++#if PHP_VERSION_ID < 80600
+     php_hash_bin2hex(ZSTR_VAL(hex), digest, ops->digest_size);
++#else
++    zend_bin2hex(ZSTR_VAL(hex), digest, ops->digest_size);
++#endif
+     ZSTR_VAL(hex)[2 * ops->digest_size] = 0;
+ 
+     efree(digest);
+diff --git a/library.h b/library.h
+index b39fcb6..8989f98 100644
+--- a/library.h
++++ b/library.h
+@@ -63,7 +63,7 @@ int redis_cmd_append_sstr_key_long(smart_string *dst, zend_long lval, RedisSock
+ int redis_cmd_append_sstr_arrkey(smart_string *cmd, zend_string *kstr, zend_ulong idx);
+ 
+ PHP_REDIS_API int redis_spprintf(RedisSock *redis_sock, short *slot, char **ret, char *kw, char *fmt, ...);
+-PHP_REDIS_API zend_string *redis_pool_spprintf(RedisSock *redis_sock, char *fmt, ...);
++PHP_REDIS_API zend_string *redis_pool_spprintf(RedisSock *redis_sock, const char *fmt, ...);
+ 
+ PHP_REDIS_API char *redis_sock_read(RedisSock *redis_sock, int *buf_len);
+ PHP_REDIS_API int redis_sock_gets(RedisSock *redis_sock, char *buf, int buf_size, size_t* line_len);
+diff --git a/redis.c b/redis.c
+index 2053f72..574f823 100644
+--- a/redis.c
++++ b/redis.c
+@@ -330,7 +330,11 @@ static void redis_random_hex_bytes(char *dst, size_t dstsize) {
+ 
+     /* First try to have PHP generate the bytes */
+     if (php_random_bytes_silent(ZSTR_VAL(s), bytes) == SUCCESS) {
++#if PHP_VERSION_ID < 80600
+         php_hash_bin2hex(dst, (unsigned char *)ZSTR_VAL(s), bytes);
++#else
++        zend_bin2hex(dst, (unsigned char *)ZSTR_VAL(s), bytes);
++#endif
+         zend_string_release(s);
+         return;
+     }

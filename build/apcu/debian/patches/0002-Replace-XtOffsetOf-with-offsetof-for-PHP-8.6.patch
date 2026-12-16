@@ -8,15 +8,15 @@ with offsetof() directly.
 
 Ref: https://github.com/php/php-src/commit/7114314c5a96c362b95663f7e7c9184586721f58
 ---
- apcu-5.1.28/apc_cache.h    | 2 +-
- apcu-5.1.28/apc_iterator.c | 2 +-
- apcu-5.1.28/apc_iterator.h | 2 +-
+ apc_cache.h    | 2 +-
+ apc_iterator.c | 2 +-
+ apc_iterator.h | 2 +-
  3 files changed, 3 insertions(+), 3 deletions(-)
 
-diff --git a/apcu-5.1.28/apc_cache.h b/apcu-5.1.28/apc_cache.h
+diff --git a/apc_cache.h b/apc_cache.h
 index 90aebb2..dc45051 100644
---- a/apcu-5.1.28/apc_cache.h
-+++ b/apcu-5.1.28/apc_cache.h
+--- a/apc_cache.h
++++ b/apc_cache.h
 @@ -300,7 +300,7 @@ static inline void apc_cache_runlock(apc_cache_t *cache) {
  }
  
@@ -26,10 +26,10 @@ index 90aebb2..dc45051 100644
  
  /* ENTRYAT and ENTRYOF are used to convert between offsets and pointers to cache entries.
   * Both expect the presence of cache->header that points to the cache header in the
-diff --git a/apcu-5.1.28/apc_iterator.c b/apcu-5.1.28/apc_iterator.c
+diff --git a/apc_iterator.c b/apc_iterator.c
 index 535a9df..cb7edc3 100644
---- a/apcu-5.1.28/apc_iterator.c
-+++ b/apcu-5.1.28/apc_iterator.c
+--- a/apc_iterator.c
++++ b/apc_iterator.c
 @@ -548,7 +548,7 @@ int apc_iterator_init(int module_number) {
  
  	apc_iterator_object_handlers.clone_obj = NULL;
@@ -39,10 +39,10 @@ index 535a9df..cb7edc3 100644
  
  	return SUCCESS;
  }
-diff --git a/apcu-5.1.28/apc_iterator.h b/apcu-5.1.28/apc_iterator.h
+diff --git a/apc_iterator.h b/apc_iterator.h
 index d38a5a3..362dcb4 100644
---- a/apcu-5.1.28/apc_iterator.h
-+++ b/apcu-5.1.28/apc_iterator.h
+--- a/apc_iterator.h
++++ b/apc_iterator.h
 @@ -69,7 +69,7 @@ typedef struct _apc_iterator_t {
  	zend_object obj;
  } apc_iterator_t;

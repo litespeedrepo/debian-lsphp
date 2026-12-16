@@ -1,0 +1,23 @@
+From: Ondřej Surý <ondrej@sury.org>
+Date: Sun, 29 Nov 2026 21:03:23 +0100
+Subject: Add msgpack as optional dependency to package.xml
+
+dh-php takes the runtime dependencies of php<version>-redis from the
+<extension> dependencies of package.xml; redis.so built with
+--enable-redis-msgpack requires the msgpack module.
+
+Forwarded: not-needed
+---
+--- a/package.xml
++++ b/package.xml
+@@ -133,6 +133,10 @@
+     <name>igbinary</name>
+     <min>2.0</min>
+    </extension>
++   <extension>
++    <name>msgpack</name>
++    <min>2.0.3</min>
++   </extension>
+   </optional>
+  </dependencies>
+  <providesextension>redis</providesextension>

@@ -1,0 +1,32 @@
+From: Remi Collet <remi@remirepo.net>
+Date: Tue, 28 Jul 2026 07:54:02 +0200
+Subject: missing compat macro
+
+---
+ library.h | 13 +++++++++++++
+ 1 file changed, 13 insertions(+)
+
+diff --git a/library.h b/library.h
+index 8989f98..0fb127a 100644
+--- a/library.h
++++ b/library.h
+@@ -38,6 +38,19 @@
+     #define REDIS_VALUE_EXCEPTION(m) zend_value_error(m)
+ #endif
+ 
++#if PHP_VERSION_ID < 80600
++#define zend_ini_bool_literal(name) \
++    zend_ini_parse_bool(zend_ini_str((name), sizeof("" name) - 1, 0))
++#define zend_ini_long_literal(name) \
++    zend_ini_long((name), sizeof("" name) - 1, 0)
++#define zend_ini_double_literal(name) \
++    zend_ini_double((name), sizeof("" name) - 1, 0)
++#define zend_ini_str_literal(name) \
++    zend_ini_str((name), sizeof("" name) - 1, 0)
++#define zend_ini_string_literal(name) \
++    zend_ini_string((name), sizeof("" name) - 1, 0)
++#endif
++
+ 
+ void redis_register_persistent_resource(zend_string *id, void *ptr, int le_id);
+ fold_item* redis_add_reply_callback(RedisSock *redis_sock);

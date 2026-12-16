@@ -1,0 +1,2 @@
+0001-Build-only-for-PHP-8.4-and-higher.patch
+0002-Replace-XtOffsetOf-and-INI_STR-removed-in-PHP-8.6.patch
