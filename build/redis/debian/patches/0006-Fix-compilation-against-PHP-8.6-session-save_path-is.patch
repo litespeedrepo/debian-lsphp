@@ -5,13 +5,13 @@ Subject: Fix compilation against PHP 8.6 (session save_path is now
 
 (cherry picked from commit b8b765e610f89c44da6143f9a636a9d989d3fd82)
 ---
- redis-6.3.0/redis_session.c | 30 +++++++++++++++++++++---------
+ redis_session.c | 30 +++++++++++++++++++++---------
  1 file changed, 21 insertions(+), 9 deletions(-)
 
-diff --git a/redis-6.3.0/redis_session.c b/redis-6.3.0/redis_session.c
+diff --git a/redis_session.c b/redis_session.c
 index b5c1dc6..48dfd3b 100644
---- a/redis-6.3.0/redis_session.c
-+++ b/redis-6.3.0/redis_session.c
+--- a/redis_session.c
++++ b/redis_session.c
 @@ -424,16 +424,22 @@ PS_OPEN_FUNC(redis)
      zval params, context, *zv;
      int i, j, path_len;
