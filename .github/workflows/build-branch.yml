@@ -1,0 +1,69 @@
+name: build-branch
+
+# One PHP version for build-all: build every distro and architecture, then upload them together.
+# If any build fails, nothing is uploaded. "Re-run failed jobs" keeps the commit and build numbers.
+on:
+  workflow_call:
+    inputs:
+      package: { type: string, required: true }
+      branch: { type: string, required: true }
+      sha: { type: string, required: true }
+      version: { type: string, required: true }
+      targets: { type: string, required: true }
+      jobs: { type: string, required: true }
+    secrets:
+      BUILD_KEY: { required: true }
+
+jobs:
+  build:
+    name: ${{ matrix.distro }} ${{ matrix.arch }} build ${{ matrix.build }}
+    runs-on: [self-hosted, linux, "${{ matrix.runner }}"]
+    container:
+      image: eggcold/debian-build
+      options: --user root --cap-add SYS_ADMIN --security-opt seccomp=unconfined --security-opt apparmor=unconfined
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(inputs.jobs) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.sha }}
+      - name: build
+        env:
+          PACKAGE: ${{ inputs.package }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          cp /root/.pbuilderrc "$HOME/"
+          cp D05deps "$HOME/"
+          cp B92test-pkg "$HOME/"
+          bash build.sh "$PACKAGE" ${{ matrix.distro }} ${{ matrix.arch }} --version "$VERSION" --revision ${{ matrix.build }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.branch }}-${{ inputs.package }}-${{ matrix.distro }}-${{ matrix.arch }}
+          path: build/*/*/build-result/*/*.deb
+          if-no-files-found: error
+          overwrite: true
+          compression-level: 0
+          retention-days: 7
+
+  publish:
+    name: upload to dev
+    needs: build
+    runs-on: [self-hosted, linux]
+    container:
+      image: eggcold/debian-build
+      options: --user root
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: ${{ inputs.branch }}-${{ inputs.package }}-*
+          path: packages
+      - name: upload
+        env:
+          BUILD_KEY: ${{ secrets.BUILD_KEY }}
+          PREFIX: ${{ inputs.branch }}-${{ inputs.package }}
+          VERSION: ${{ inputs.version }}
+          TARGETS: ${{ inputs.targets }}
+        run: bash publish.sh

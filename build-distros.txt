@@ -1,0 +1,29 @@
+# What the build-all workflow builds. Edit this file to add or drop a distro.
+# A PHP version is uploaded only when everything listed for it here has built.
+
+# <branch> <arch> <distros>
+php74 amd64 jammy focal bionic bookworm bullseye buster stretch
+php74 arm64 jammy focal bionic bookworm bullseye buster
+php80 amd64 jammy focal bionic bookworm bullseye buster
+php80 arm64 jammy focal bionic bookworm bullseye buster
+php81 amd64 noble jammy focal bionic trixie bookworm bullseye buster
+php81 arm64 noble jammy focal bionic trixie bookworm bullseye buster
+php82 amd64 resolute noble jammy focal bionic trixie bookworm bullseye buster
+php82 arm64 resolute noble jammy focal bionic trixie bookworm bullseye buster
+php83 amd64 resolute noble jammy focal bionic trixie bookworm bullseye buster
+php83 arm64 resolute noble jammy focal bionic trixie bookworm bullseye buster
+php84 amd64 resolute noble jammy focal trixie bookworm bullseye buster
+php84 arm64 resolute noble jammy focal trixie bookworm bullseye buster
+php85 amd64 resolute noble jammy focal trixie bookworm bullseye
+php85 arm64 resolute noble jammy focal trixie bookworm bullseye
+php86 amd64 resolute noble jammy trixie bookworm bullseye
+php86 arm64 resolute noble jammy trixie bookworm bullseye
+
+# Extensions that are not built everywhere: skip <extension> <branches> <distros>, * = all
+skip imap      * trixie
+skip imap      php74,php80,php81 *
+skip pspell    php74,php80,php81,php82,php83 *
+skip pspell    * buster
+skip mailparse php74,php80,php81 *
+skip mailparse * focal,bionic,buster
+skip ioncube   php80,php86 *
