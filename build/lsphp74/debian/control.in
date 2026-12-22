@@ -101,7 +101,8 @@ Description: server-side, HTML-embedded scripting language (LSAPI binary)
 
 Package: lsphp74-common
 Architecture: all
-Depends: ${misc:Depends}
+Depends: ${misc:Depends},
+         cron | cron-daemon
 Suggests: php-user-cache
 Conflicts:
 Description: Common files for packages built from the PHP source
