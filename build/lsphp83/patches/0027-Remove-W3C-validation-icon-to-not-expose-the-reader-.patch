@@ -8,7 +8,7 @@ Subject: Remove W3C validation icon to not expose the reader's IP address to
  1 file changed, 5 deletions(-)
 
 diff --git a/sapi/fpm/status.html.in b/sapi/fpm/status.html.in
-index b87a446..abf8b10 100644
+index 5682985..8517bf5 100644
 --- a/sapi/fpm/status.html.in
 +++ b/sapi/fpm/status.html.in
 @@ -70,11 +70,6 @@

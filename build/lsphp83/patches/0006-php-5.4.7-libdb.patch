@@ -76,7 +76,7 @@ index 1e80319..51bdd84 100644
  PHP_DBA_STD_RESULT(db4,Berkeley DB4)
  
 diff --git a/ext/dba/dba.c b/ext/dba/dba.c
-index 9affb5a..620097c 100644
+index 1474573..dab6ed1 100644
 --- a/ext/dba/dba.c
 +++ b/ext/dba/dba.c
 @@ -50,6 +50,10 @@

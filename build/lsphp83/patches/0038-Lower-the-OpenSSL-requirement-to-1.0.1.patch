@@ -11,10 +11,10 @@ Subject: Lower the OpenSSL requirement to 1.0.1
  5 files changed, 22 insertions(+), 4 deletions(-)
 
 diff --git a/build/php.m4 b/build/php.m4
-index 142ddf0..36a782c 100644
+index e5ead0f..7d9fd90 100644
 --- a/build/php.m4
 +++ b/build/php.m4
-@@ -1938,7 +1938,7 @@ dnl
+@@ -1942,7 +1942,7 @@ dnl
  AC_DEFUN([PHP_SETUP_OPENSSL],[
    found_openssl=no
  
@@ -37,7 +37,7 @@ index ffd4e07..3bc1a08 100644
  PHP_ARG_WITH([kerberos],
    [for Kerberos support],
 diff --git a/ext/openssl/openssl.c b/ext/openssl/openssl.c
-index 256d152..6868211 100644
+index 3c9b439..d54ad01 100644
 --- a/ext/openssl/openssl.c
 +++ b/ext/openssl/openssl.c
 @@ -95,7 +95,7 @@
@@ -64,7 +64,7 @@ index 256d152..6868211 100644
  #else
  	OPENSSL_init_ssl(OPENSSL_INIT_LOAD_CONFIG, NULL);
 diff --git a/ext/openssl/php_openssl.h b/ext/openssl/php_openssl.h
-index 304854b..cce44c4 100644
+index 93a814e..8a66837 100644
 --- a/ext/openssl/php_openssl.h
 +++ b/ext/openssl/php_openssl.h
 @@ -35,7 +35,9 @@ extern zend_module_entry openssl_module_entry;
@@ -79,7 +79,7 @@ index 304854b..cce44c4 100644
  #elif OPENSSL_VERSION_NUMBER < 0x30000000L
  #define PHP_OPENSSL_API_VERSION 0x10100
 diff --git a/ext/openssl/xp_ssl.c b/ext/openssl/xp_ssl.c
-index 37ab9c4..3eec278 100644
+index ae6abf2..b771806 100644
 --- a/ext/openssl/xp_ssl.c
 +++ b/ext/openssl/xp_ssl.c
 @@ -33,8 +33,11 @@
@@ -105,7 +105,7 @@ index 37ab9c4..3eec278 100644
  
  #if OPENSSL_VERSION_NUMBER >= 0x10100000L && !defined(LIBRESSL_VERSION_NUMBER)
  #define HAVE_SEC_LEVEL 1
-@@ -1316,8 +1321,12 @@ static zend_result php_openssl_set_server_ecdh_curve(php_stream *stream, SSL_CTX
+@@ -1337,8 +1342,12 @@ static zend_result php_openssl_set_server_ecdh_curve(php_stream *stream, SSL_CTX
  
  	zvcurve = php_stream_context_get_option(PHP_STREAM_CONTEXT(stream), "ssl", "ecdh_curve");
  	if (zvcurve == NULL) {

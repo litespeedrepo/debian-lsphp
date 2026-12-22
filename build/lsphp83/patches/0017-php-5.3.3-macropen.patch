@@ -9,7 +9,7 @@ Subject: php-5.3.3-macropen
  3 files changed, 5 insertions(+), 5 deletions(-)
 
 diff --git a/ext/dba/dba.c b/ext/dba/dba.c
-index 620097c..e827c10 100644
+index dab6ed1..c57dff3 100644
 --- a/ext/dba/dba.c
 +++ b/ext/dba/dba.c
 @@ -873,7 +873,7 @@ static void php_dba_open(INTERNAL_FUNCTION_PARAMETERS, bool persistent)

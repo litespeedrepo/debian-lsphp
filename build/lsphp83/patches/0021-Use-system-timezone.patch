@@ -14,7 +14,7 @@ To be used in tandem with use_embedded_timezonedb.patch and use_embedded_timezon
  1 file changed, 17 insertions(+)
 
 diff --git a/ext/date/php_date.c b/ext/date/php_date.c
-index 910149e..6bc4d6a 100644
+index 08cfd7a..c07495f 100644
 --- a/ext/date/php_date.c
 +++ b/ext/date/php_date.c
 @@ -568,6 +568,23 @@ static const char* guess_timezone(const timelib_tzdb *tzdb)
