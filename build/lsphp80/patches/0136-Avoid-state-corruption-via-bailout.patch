@@ -869,7 +869,7 @@ index 1e3aaf1..8a014d9 100644
  				case PARSE_POST:
  					zval_ptr_dtor_nogc(&PG(http_globals)[TRACK_VARS_POST]);
 diff --git a/main/rfc1867.c b/main/rfc1867.c
-index c3e53c9..756b437 100644
+index c3e53c9..756b4379 100644
 --- a/main/rfc1867.c
 +++ b/main/rfc1867.c
 @@ -390,6 +390,14 @@ static int find_boundary(multipart_buffer *self, char *boundary)

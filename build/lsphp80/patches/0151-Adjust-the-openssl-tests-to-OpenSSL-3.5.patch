@@ -103,7 +103,7 @@ index a68cf01..91be0a0 100644
  --FILE--
  <?php
 diff --git a/ext/openssl/tests/bug72362.phpt b/ext/openssl/tests/bug72362.phpt
-index cd6ec1e..5f75076 100644
+index cd6ec1e..5f75076f 100644
 --- a/ext/openssl/tests/bug72362.phpt
 +++ b/ext/openssl/tests/bug72362.phpt
 @@ -3,6 +3,7 @@ Bug #72362: OpenSSL Blowfish encryption is incorrect for short keys
