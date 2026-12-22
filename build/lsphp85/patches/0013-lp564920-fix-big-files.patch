@@ -7,10 +7,10 @@ Subject: lp564920-fix-big-files
  1 file changed, 7 insertions(+), 1 deletion(-)
 
 diff --git a/main/streams/plain_wrapper.c b/main/streams/plain_wrapper.c
-index 688d271..7818948 100644
+index 65eb340..32e4c0e 100644
 --- a/main/streams/plain_wrapper.c
 +++ b/main/streams/plain_wrapper.c
-@@ -796,7 +796,13 @@ static int php_stdiop_set_option(php_stream *stream, int option, int value, void
+@@ -797,7 +797,13 @@ static int php_stdiop_set_option(php_stream *stream, int option, int value, void
  
  				switch (value) {
  					case PHP_STREAM_MMAP_SUPPORTED:

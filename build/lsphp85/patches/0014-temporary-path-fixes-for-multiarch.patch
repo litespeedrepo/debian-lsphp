@@ -40,7 +40,7 @@ index 14174bd..12e9034 100644
  
      elif test -f $LDAP_LIBDIR/libclntsh.$SHLIB_SUFFIX_NAME.12.1 || test -f $LDAP_LIBDIR/$MACHINE_INCLUDES/libclntsh.$SHLIB_SUFFIX_NAME.12.1; then
 diff --git a/ext/pdo_dblib/config.m4 b/ext/pdo_dblib/config.m4
-index 4cfea50..423623f 100644
+index 4cfea501..423623f 100644
 --- a/ext/pdo_dblib/config.m4
 +++ b/ext/pdo_dblib/config.m4
 @@ -22,7 +22,7 @@ if test "$PHP_PDO_DBLIB" != "no"; then
