@@ -21,7 +21,7 @@ index cd58387..0ea1ef7 100644
  # else
  #  define DL_LOAD(libname)			dlopen(libname, PHP_RTLD_MODE | RTLD_GLOBAL)
 diff --git a/configure.ac b/configure.ac
-index ac65a91..47f9861 100644
+index 50ea5cf..ab1a24c 100644
 --- a/configure.ac
 +++ b/configure.ac
 @@ -867,6 +867,23 @@ AS_VAR_IF([PHP_RTLD_NOW], [yes],

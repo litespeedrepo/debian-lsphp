@@ -17,7 +17,7 @@ Last-Update: 2024-01-19
  2 files changed, 12 insertions(+), 2 deletions(-)
 
 diff --git a/php.ini-development b/php.ini-development
-index 6509686..ef35f3e 100644
+index 6ff3cbd..328a7f4 100644
 --- a/php.ini-development
 +++ b/php.ini-development
 @@ -1362,7 +1362,12 @@ session.serialize_handler = php
@@ -35,7 +35,7 @@ index 6509686..ef35f3e 100644
  ; Defines the probability that the 'garbage collection' process is started on every
  ; session initialization. The probability is calculated by using gc_probability/gc_divisor,
 diff --git a/php.ini-production b/php.ini-production
-index e0c83c8..d0ef58b 100644
+index e6b9a92..6f6db9f 100644
 --- a/php.ini-production
 +++ b/php.ini-production
 @@ -1358,7 +1358,12 @@ session.serialize_handler = php
