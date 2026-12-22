@@ -3,6 +3,9 @@
 set -e
 
 if [ "$1" = "remove" -o "$1" = "purge" ]; then
+    if dpkg-statoverride --list /var/lib/lsphp80/sessions >/dev/null; then
+        dpkg-statoverride --remove /var/lib/lsphp80/sessions
+    fi
     if dpkg-statoverride --list /usr/local/lsws/lsphp80/var/lib/php/sessions; then
 	dpkg-statoverride --remove /usr/local/lsws/lsphp80/var/lib/php/sessions;
     fi

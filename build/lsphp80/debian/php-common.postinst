@@ -6,6 +6,9 @@ if [ "$1" = "configure" ]; then
     if ! dpkg-statoverride --list /var/lib/php/sessions; then
         dpkg-statoverride --update --quiet --add root root 01733 /var/lib/php/sessions
     fi
+    if ! dpkg-statoverride --list /var/lib/lsphp80/sessions >/dev/null; then
+        dpkg-statoverride --update --quiet --add root root 01733 /var/lib/lsphp80/sessions
+    fi
 fi
 
 #DEBHELPER#
