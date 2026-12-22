@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Work out what the build-all workflow builds: for each PHP branch its commit, the package
-# version from VERSION.txt, the distros from build-distros.txt and the next build number.
+# Work out what the build-all workflow builds: for each PHP branch its commit, the version
+# (lsphp: lsphp_versions here, extensions: VERSION.txt on the branch), the distros from
+# build-distros.txt and the next build number.
 # Prints the plan as JSON on stdout and as a table on stderr. Builds nothing.
 #
 # Usage: build-plan.sh [package] [branches] [arch]
@@ -62,13 +63,19 @@ printf '| Branch | %s | Distro → build |\n|---|---|---|\n' "$package" > "$tabl
 for branch in ${branches//,/ }; do
     grep -qx "$branch" <<<"$known" || die "'$branch' is not in build-distros.txt"
     sha=$(git rev-parse --verify --quiet "refs/remotes/origin/$branch") || die "no branch origin/$branch"
-    version=$(git show "$sha:VERSION.txt" | sed -n "s/^$package=//p" | tr -d '[:space:]')
+    php=${branch#php}
+    if [ "$package" = lsphp ]; then
+        version=$(sed -n "s/^$branch=//p" "$(dirname "$0")/lsphp_versions" | tr -d '[:space:]')
+        [[ $version == "${php:0:1}.${php:1}."* ]] || die "$branch: '$version' in lsphp_versions is not a ${php:0:1}.${php:1} version"
+    else
+        version=$(git show "$sha:VERSION.txt" | sed -n "s/^$package=//p" | tr -d '[:space:]')
+    fi
     if [ -z "$version" ]; then
         echo "| $branch | - | not in VERSION.txt |" >> "$table"
         continue
     fi
     [[ $version =~ ^[0-9][0-9A-Za-z.]*$ ]] || die "$branch: invalid version '$version'"
-    product=lsphp${branch#php}
+    product=lsphp$php
     [ "$package" = lsphp ] || product+=-$package
 
     targets=()

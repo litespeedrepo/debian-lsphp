@@ -7,15 +7,33 @@ on:
     inputs:
       package: { type: string, required: true }
       branch: { type: string, required: true }
-      sha: { type: string, required: true }
-      version: { type: string, required: true }
-      targets: { type: string, required: true }
-      jobs: { type: string, required: true }
+      arch: { type: string, required: true }
     secrets:
       BUILD_KEY: { required: true }
 
 jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      sha: ${{ steps.plan.outputs.sha }}
+      version: ${{ steps.plan.outputs.version }}
+      targets: ${{ steps.plan.outputs.targets }}
+      jobs: ${{ steps.plan.outputs.jobs }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: plan
+        env:
+          PACKAGE: ${{ inputs.package }}
+          BRANCH: ${{ inputs.branch }}
+          ARCH: ${{ inputs.arch }}
+        run: |
+          plan=$(./build-plan.sh "$PACKAGE" "$BRANCH" "$ARCH")
+          jq -r '.[0] | "sha=\(.sha)", "version=\(.version)", "targets=\(.targets)", "jobs=\(.jobs | tojson)"' <<<"$plan" >> "$GITHUB_OUTPUT"
+
   build:
+    needs: plan
     name: ${{ matrix.distro }} ${{ matrix.arch }} build ${{ matrix.build }}
     runs-on: [self-hosted, linux, "${{ matrix.runner }}"]
     container:
@@ -24,15 +42,15 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include: ${{ fromJSON(inputs.jobs) }}
+        include: ${{ fromJSON(needs.plan.outputs.jobs) }}
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ inputs.sha }}
+          ref: ${{ needs.plan.outputs.sha }}
       - name: build
         env:
           PACKAGE: ${{ inputs.package }}
-          VERSION: ${{ inputs.version }}
+          VERSION: ${{ needs.plan.outputs.version }}
         run: |
           cp /root/.pbuilderrc "$HOME/"
           cp D05deps "$HOME/"
@@ -49,7 +67,7 @@ jobs:
 
   publish:
     name: upload to dev
-    needs: build
+    needs: [plan, build]
     runs-on: [self-hosted, linux]
     container:
       image: eggcold/debian-build
@@ -64,6 +82,6 @@ jobs:
         env:
           BUILD_KEY: ${{ secrets.BUILD_KEY }}
           PREFIX: ${{ inputs.branch }}-${{ inputs.package }}
-          VERSION: ${{ inputs.version }}
-          TARGETS: ${{ inputs.targets }}
+          VERSION: ${{ needs.plan.outputs.version }}
+          TARGETS: ${{ needs.plan.outputs.targets }}
         run: bash publish.sh

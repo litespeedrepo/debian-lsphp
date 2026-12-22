@@ -31,15 +31,11 @@ on:
 permissions:
   contents: read
 
-# A second run for the same package waits, so it sees the first run's build numbers.
-concurrency:
-  group: build-all-${{ inputs.dry_run && github.run_id || inputs.package }}
-
 jobs:
   plan:
     runs-on: ubuntu-latest
     outputs:
-      plan: ${{ steps.plan.outputs.plan }}
+      branches: ${{ steps.plan.outputs.branches }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -51,7 +47,7 @@ jobs:
           ARCH: ${{ inputs.arch }}
         run: |
           plan=$(./build-plan.sh "$PACKAGE" "$BRANCHES" "$ARCH")
-          echo "plan=$plan" >> "$GITHUB_OUTPUT"
+          echo "branches=$(jq -c 'map(.branch)' <<<"$plan")" >> "$GITHUB_OUTPUT"
 
   build:
     needs: plan
@@ -59,15 +55,15 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        php: ${{ fromJSON(needs.plan.outputs.plan) }}
-    name: ${{ matrix.php.branch }}
+        branch: ${{ fromJSON(needs.plan.outputs.branches) }}
+    name: ${{ matrix.branch }}
+    # Runs that build the same PHP version take turns, so the next one sees the last build number.
+    concurrency:
+      group: build-${{ inputs.package }}-${{ matrix.branch }}
     uses: ./.github/workflows/build-branch.yml
     with:
       package: ${{ inputs.package }}
-      branch: ${{ matrix.php.branch }}
-      sha: ${{ matrix.php.sha }}
-      version: ${{ matrix.php.version }}
-      targets: ${{ matrix.php.targets }}
-      jobs: ${{ toJSON(matrix.php.jobs) }}
+      branch: ${{ matrix.branch }}
+      arch: ${{ inputs.arch }}
     secrets:
       BUILD_KEY: ${{ secrets.BUILD_KEY }}

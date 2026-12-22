@@ -1,0 +1,30 @@
+name: new-versions
+
+# Starts build-all for the PHP versions that were raised or added in lsphp_versions.
+on:
+  push:
+    branches: [main]
+    paths: [lsphp_versions]
+
+permissions:
+  actions: write
+  contents: read
+
+jobs:
+  start-builds:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - env:
+          BEFORE: ${{ github.event.before }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          branches=$(./new-versions.sh "$BEFORE")
+          if [ -z "$branches" ]; then
+            echo "No new PHP version"
+            exit 0
+          fi
+          echo "Building: $branches" | tee -a "$GITHUB_STEP_SUMMARY"
+          gh workflow run build-all.yml --ref main -f package=lsphp -f branches="$branches" -f arch=both
