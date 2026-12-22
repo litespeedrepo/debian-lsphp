@@ -85,7 +85,7 @@ prepare_source(){
         cd $SOURCE_DIR
         echo `pwd`
         echo "now applying the patches"
-        quilt push -a --trace
+        quilt push -a --trace || { echo "ERROR: patch series does not apply"; exit 1; }
         rm -rf patches .pc
 
         cd ..
