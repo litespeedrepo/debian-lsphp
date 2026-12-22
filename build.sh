@@ -83,8 +83,18 @@ if [ -z "$product" ]; then
     show_help
 fi
 
-if [ -z "$version" ]; then
-    version="$(grep "${product}=" VERSION.txt | awk -F '=' '{print $2}')"
+if [ -z "${version}" ]; then
+    if [ "${product}" == 'lsphp' ]; then
+        version=$(curl -fsSL --retry 3 --connect-timeout 5 --max-time 10 \
+            https://raw.githubusercontent.com/litespeedrepo/debian-lsphp/refs/heads/main/lsphp_versions \
+            | sed -n "s/^php${PHP_V}=//p" | tr -d '[:space:]')
+    else
+        version="$(grep "${product}=" VERSION.txt | awk -F '=' '{print $2}')"
+    fi
+    if [ -z "${version}" ]; then
+        echo "ERROR: no version found for ${product}, pass --version NUMBER"
+        exit 1
+    fi
 fi
 
 if [ "$product" == 'lsphp' ]; then
