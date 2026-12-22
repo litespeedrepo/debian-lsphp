@@ -29,7 +29,7 @@ index 191502b..575f481 100644
  
  - OpenSSL:
 diff --git a/ext/date/php_date.c b/ext/date/php_date.c
-index 660af6b..84e6ea3 100644
+index ba0bbcf..35ddb63 100644
 --- a/ext/date/php_date.c
 +++ b/ext/date/php_date.c
 @@ -4300,6 +4300,23 @@ static bool date_period_initialize(timelib_time **st, timelib_time **et, timelib
