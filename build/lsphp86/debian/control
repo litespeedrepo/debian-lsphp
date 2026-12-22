@@ -96,6 +96,7 @@ Description: server-side, HTML-embedded scripting language (LSAPI binary)
 Package: lsphp86-common
 Architecture: all
 Depends: ${misc:Depends},
+         cron | cron-daemon,
          lsphp86
 Suggests: 
 Conflicts: 
