@@ -10,10 +10,10 @@ Subject: Show packaging credits
  4 files changed, 148 insertions(+)
 
 diff --git a/ext/standard/credits.c b/ext/standard/credits.c
-index 4e8722d..98dfe93 100644
+index 0aeb078..7bbfff1 100644
 --- a/ext/standard/credits.c
 +++ b/ext/standard/credits.c
-@@ -15,6 +15,12 @@
+@@ -13,6 +13,12 @@
     +----------------------------------------------------------------------+
  */
  
@@ -26,7 +26,7 @@ index 4e8722d..98dfe93 100644
  #include "php.h"
  #include "info.h"
  #include "SAPI.h"
-@@ -121,8 +127,145 @@ PHPAPI ZEND_COLD void php_print_credits(int flag) /* {{{ */
+@@ -119,8 +125,145 @@ PHPAPI ZEND_COLD void php_print_credits(int flag) /* {{{ */
  		php_info_print_table_end();
  	}
  
@@ -173,10 +173,10 @@ index 4e8722d..98dfe93 100644
 +}
 +/* }}} */
 diff --git a/ext/standard/credits.h b/ext/standard/credits.h
-index a0c5d1e..3efaa86 100644
+index 2a346dd..b694f7d 100644
 --- a/ext/standard/credits.h
 +++ b/ext/standard/credits.h
-@@ -35,4 +35,6 @@
+@@ -33,4 +33,6 @@
  
  PHPAPI void php_print_credits(int flag);
  
@@ -184,10 +184,10 @@ index a0c5d1e..3efaa86 100644
 +
  #endif
 diff --git a/ext/standard/info.c b/ext/standard/info.c
-index 9e1c3a0..4053fbb 100644
+index 056fba8..9f2d728 100644
 --- a/ext/standard/info.c
 +++ b/ext/standard/info.c
-@@ -768,6 +768,8 @@ PHPAPI ZEND_COLD void php_print_info(int flag)
+@@ -766,6 +766,8 @@ PHPAPI ZEND_COLD void php_print_info(int flag)
  		php_info_print("phpinfo()\n");
  	}
  
@@ -197,10 +197,10 @@ index 9e1c3a0..4053fbb 100644
  		const char *zend_version = get_zend_version();
  		char temp_api[10];
 diff --git a/ext/standard/info.h b/ext/standard/info.h
-index 380d2b6..7d11343 100644
+index 38a9341..9379930 100644
 --- a/ext/standard/info.h
 +++ b/ext/standard/info.h
-@@ -43,6 +43,7 @@
+@@ -41,6 +41,7 @@
  #define PHP_CREDITS_FULLPAGE		(1<<5)
  #define PHP_CREDITS_QA				(1<<6)
  #define PHP_CREDITS_WEB             (1<<7)

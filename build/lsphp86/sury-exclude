@@ -1,0 +1,3 @@
+debian_quirks.patch redefines phpbuilddir to lib/php/<API>/build; our php-dev.install + rules expect stock lib/php/build
+libtool2.2.patch phpize copies libtool/pkg m4 files from $prefix/share/aclocal, which our -dev package does not ship
+In-phpize-also-copy-config.guess-config.sub-ltmain.s.patch phpize copies libtool/pkg m4 files from $prefix/share/aclocal, which our -dev package does not ship

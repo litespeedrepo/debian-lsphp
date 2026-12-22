@@ -8,7 +8,7 @@ Use -lldap_r by default.
  1 file changed, 4 insertions(+), 1 deletion(-)
 
 diff --git a/ext/ldap/config.m4 b/ext/ldap/config.m4
-index 12e9034..1b267de 100644
+index a232d80..b4b6033 100644
 --- a/ext/ldap/config.m4
 +++ b/ext/ldap/config.m4
 @@ -81,7 +81,10 @@ if test "$PHP_LDAP" != "no"; then

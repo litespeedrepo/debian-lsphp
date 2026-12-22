@@ -8,7 +8,7 @@ Subject: expose_all_built_and_installed_apis
  2 files changed, 5 insertions(+), 2 deletions(-)
 
 diff --git a/scripts/man1/php-config.1.in b/scripts/man1/php-config.1.in
-index 9944ac9..3114207 100644
+index a3762f2..38bd766 100644
 --- a/scripts/man1/php-config.1.in
 +++ b/scripts/man1/php-config.1.in
 @@ -52,7 +52,7 @@ Full path to php CLI or CGI binary

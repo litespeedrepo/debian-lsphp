@@ -11,10 +11,10 @@ The available extensions are not related to this command.
  2 files changed, 4 deletions(-)
 
 diff --git a/ext/standard/info.c b/ext/standard/info.c
-index 952f0f9..9e1c3a0 100644
+index 097f590..056fba8 100644
 --- a/ext/standard/info.c
 +++ b/ext/standard/info.c
-@@ -814,9 +814,6 @@ PHPAPI ZEND_COLD void php_print_info(int flag)
+@@ -812,9 +812,6 @@ PHPAPI ZEND_COLD void php_print_info(int flag)
  #ifdef PHP_BUILD_ARCH
  		php_info_print_table_row(2, "Architecture", PHP_BUILD_ARCH);
  #endif
@@ -25,7 +25,7 @@ index 952f0f9..9e1c3a0 100644
  		if (sapi_module.pretty_name) {
  			php_info_print_table_row(2, "Server API", sapi_module.pretty_name );
 diff --git a/ext/standard/tests/general_functions/phpinfo.phpt b/ext/standard/tests/general_functions/phpinfo.phpt
-index ac7cabd..6a98638 100644
+index a7503ec..4052d5d 100644
 --- a/ext/standard/tests/general_functions/phpinfo.phpt
 +++ b/ext/standard/tests/general_functions/phpinfo.phpt
 @@ -17,7 +17,6 @@

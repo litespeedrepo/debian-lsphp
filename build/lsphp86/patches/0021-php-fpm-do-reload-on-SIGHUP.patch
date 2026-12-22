@@ -53,7 +53,7 @@ index aca7c9e..5481e55 100644
  	    0 > sigaction(SIGQUIT,  &act,      0)) {
  
 diff --git a/sapi/fpm/php-fpm.8.in b/sapi/fpm/php-fpm.8.in
-index 533d5a7..64ee547 100644
+index 6027b49..24568fe 100644
 --- a/sapi/fpm/php-fpm.8.in
 +++ b/sapi/fpm/php-fpm.8.in
 @@ -152,7 +152,7 @@ Once started, php-fpm then responds to several POSIX signals:

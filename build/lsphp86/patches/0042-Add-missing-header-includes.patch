@@ -9,10 +9,10 @@ Last-Update: 2024-03-15
  1 file changed, 1 insertion(+)
 
 diff --git a/ext/standard/credits.c b/ext/standard/credits.c
-index 1103bea..f981b01 100644
+index 5cd3d61..f1f5c34 100644
 --- a/ext/standard/credits.c
 +++ b/ext/standard/credits.c
-@@ -24,6 +24,7 @@
+@@ -22,6 +22,7 @@
  #include "php.h"
  #include "info.h"
  #include "SAPI.h"

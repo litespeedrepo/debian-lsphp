@@ -7,7 +7,7 @@ Subject: php-fpm-man-section-and-cleanup
  1 file changed, 2 insertions(+), 20 deletions(-)
 
 diff --git a/sapi/fpm/php-fpm.8.in b/sapi/fpm/php-fpm.8.in
-index 941b911..533d5a7 100644
+index 6a46c94..6027b49 100644
 --- a/sapi/fpm/php-fpm.8.in
 +++ b/sapi/fpm/php-fpm.8.in
 @@ -141,22 +141,8 @@ The configuration file for the php-fpm daemon.

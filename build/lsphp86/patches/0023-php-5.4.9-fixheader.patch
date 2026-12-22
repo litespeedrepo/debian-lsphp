@@ -8,10 +8,10 @@ Make generated php_config.h constant across rebuilds.
  1 file changed, 2 insertions(+), 2 deletions(-)
 
 diff --git a/configure.ac b/configure.ac
-index 96771f6..0958fa6 100644
+index 9ddfcc5..4558f9b 100644
 --- a/configure.ac
 +++ b/configure.ac
-@@ -1426,8 +1426,8 @@ EXTRA_LDFLAGS_PROGRAM="$EXTRA_LDFLAGS_PROGRAM $PHP_LDFLAGS"
+@@ -1464,8 +1464,8 @@ EXTRA_LDFLAGS_PROGRAM="$EXTRA_LDFLAGS_PROGRAM $PHP_LDFLAGS"
  
  AC_ARG_VAR([PHP_UNAME],
    [System information (defaults to the 'uname -a' output)])

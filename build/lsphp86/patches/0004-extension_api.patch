@@ -8,10 +8,10 @@ Subject: extension_api
  2 files changed, 8 insertions(+), 1 deletion(-)
 
 diff --git a/configure.ac b/configure.ac
-index 47367d6..96771f6 100644
+index 6e6beaf..9ddfcc5 100644
 --- a/configure.ac
 +++ b/configure.ac
-@@ -1355,12 +1355,14 @@ ZEND_MODULE_API_NO=$($EGREP '#define ZEND_MODULE_API_NO ' $srcdir/Zend/zend_modu
+@@ -1393,12 +1393,14 @@ ZEND_MODULE_API_NO=$($EGREP '#define ZEND_MODULE_API_NO ' $srcdir/Zend/zend_modu
  
  AC_SUBST(ZEND_MODULE_API_NO)
  
@@ -27,7 +27,7 @@ index 47367d6..96771f6 100644
    AS_VAR_IF([oldstyleextdir], [yes], [
      AS_VAR_IF([PHP_DEBUG], [1], [part1=debug], [part1=no-debug])
      AS_VAR_IF([PHP_THREAD_SAFETY], [yes], [part2=zts], [part2=non-zts])
-@@ -1484,6 +1486,7 @@ PHP_SUBST([CPPFLAGS])
+@@ -1522,6 +1524,7 @@ PHP_SUBST([CPPFLAGS])
  PHP_SUBST([CXX])
  PHP_SUBST([CXXFLAGS])
  PHP_SUBST([CXXFLAGS_CLEAN])

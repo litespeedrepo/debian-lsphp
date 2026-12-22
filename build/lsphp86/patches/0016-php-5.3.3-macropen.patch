@@ -9,10 +9,10 @@ Subject: php-5.3.3-macropen
  3 files changed, 5 insertions(+), 5 deletions(-)
 
 diff --git a/ext/dba/dba.c b/ext/dba/dba.c
-index 6068647..e1b0688 100644
+index b7f6d0d..df7b111 100644
 --- a/ext/dba/dba.c
 +++ b/ext/dba/dba.c
-@@ -930,7 +930,7 @@ static void php_dba_open(INTERNAL_FUNCTION_PARAMETERS, bool persistent)
+@@ -956,7 +956,7 @@ static void php_dba_open(INTERNAL_FUNCTION_PARAMETERS, bool persistent)
  		}
  	}
  
@@ -22,10 +22,10 @@ index 6068647..e1b0688 100644
  			if (error) {
  				php_error_docref(NULL, E_WARNING, "Driver initialization failed for handler: %s: %s", hptr->name, error);
 diff --git a/ext/dba/dba_db3.c b/ext/dba/dba_db3.c
-index 8efc8d4..a59121e 100644
+index d4111e8..3a159a4 100644
 --- a/ext/dba/dba_db3.c
 +++ b/ext/dba/dba_db3.c
-@@ -81,9 +81,9 @@ DBA_OPEN_FUNC(db3)
+@@ -79,9 +79,9 @@ DBA_OPEN_FUNC(db3)
  	    dbp->set_errcall(dbp, php_dba_db3_errcall_fcn);
  		if(
  #if (DB_VERSION_MAJOR > 4 || (DB_VERSION_MAJOR == 4 && DB_VERSION_MINOR >= 1))
@@ -38,10 +38,10 @@ index 8efc8d4..a59121e 100644
  			dba_db3_data *data;
  
 diff --git a/ext/dba/dba_db4.c b/ext/dba/dba_db4.c
-index f64db55..5798fb1 100644
+index fbd5f81..951a3e6 100644
 --- a/ext/dba/dba_db4.c
 +++ b/ext/dba/dba_db4.c
-@@ -110,9 +110,9 @@ DBA_OPEN_FUNC(db4)
+@@ -108,9 +108,9 @@ DBA_OPEN_FUNC(db4)
  	    dbp->set_errcall(dbp, php_dba_db4_errcall_fcn);
  	    if (
  #if (DB_VERSION_MAJOR > 4 || (DB_VERSION_MAJOR == 4 && DB_VERSION_MINOR >= 1))

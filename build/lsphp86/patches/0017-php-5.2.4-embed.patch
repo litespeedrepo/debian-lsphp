@@ -7,10 +7,10 @@ Subject: php-5.2.4-embed
  1 file changed, 1 insertion(+), 1 deletion(-)
 
 diff --git a/sapi/embed/config.m4 b/sapi/embed/config.m4
-index 2bb5ed4..6cdcb9c 100644
+index e0051ec..985e536 100644
 --- a/sapi/embed/config.m4
 +++ b/sapi/embed/config.m4
-@@ -15,7 +15,7 @@ if test "$PHP_EMBED" != "no"; then
+@@ -8,7 +8,7 @@ if test "$PHP_EMBED" != "no"; then
          SAPI_SHARED="libs/libphp.dylib"
          PHP_EMBED_TYPE=shared-dylib
        ], [PHP_EMBED_TYPE=shared])
