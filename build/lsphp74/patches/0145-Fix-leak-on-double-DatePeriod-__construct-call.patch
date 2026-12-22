@@ -31,7 +31,7 @@ index 328fd6d..cf9a158 100644
  
  - OpenSSL:
 diff --git a/ext/date/php_date.c b/ext/date/php_date.c
-index 77fa1f7..d6afd2b 100644
+index 589c40a..3839801 100644
 --- a/ext/date/php_date.c
 +++ b/ext/date/php_date.c
 @@ -4687,9 +4687,24 @@ static int date_period_initialize(timelib_time **st, timelib_time **et, timelib_
