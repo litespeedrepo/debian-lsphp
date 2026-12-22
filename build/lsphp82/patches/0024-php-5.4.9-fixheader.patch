@@ -8,7 +8,7 @@ Make generated php_config.h constant across rebuilds.
  1 file changed, 1 insertion(+), 1 deletion(-)
 
 diff --git a/configure.ac b/configure.ac
-index 68d476d..c258561 100644
+index 9e7f5ce..1f6ce84 100644
 --- a/configure.ac
 +++ b/configure.ac
 @@ -1468,7 +1468,7 @@ PHP_REMOVE_USR_LIB(LDFLAGS)

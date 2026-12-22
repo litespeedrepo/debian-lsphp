@@ -9,7 +9,7 @@ Subject: php-fpm-do-reload-on-SIGHUP
  3 files changed, 9 insertions(+), 1 deletion(-)
 
 diff --git a/sapi/fpm/fpm/fpm_events.c b/sapi/fpm/fpm/fpm_events.c
-index 4cc5606..de60589 100644
+index 4cc5606..de60589a 100644
 --- a/sapi/fpm/fpm/fpm_events.c
 +++ b/sapi/fpm/fpm/fpm_events.c
 @@ -132,6 +132,11 @@ static void fpm_got_signal(struct fpm_event_s *ev, short which, void *arg) /* {{

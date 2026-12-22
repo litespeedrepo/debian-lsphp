@@ -7,7 +7,7 @@ Subject: Really expand $libdir/$datadir into @EXPANDED_LIBDIR/DATADIR@
  1 file changed, 2 insertions(+), 2 deletions(-)
 
 diff --git a/configure.ac b/configure.ac
-index c258561..eca539b 100644
+index 1f6ce84..cf5130f 100644
 --- a/configure.ac
 +++ b/configure.ac
 @@ -1436,9 +1436,9 @@ EXPANDED_LOCALSTATEDIR=`eval echo $localstatedir`

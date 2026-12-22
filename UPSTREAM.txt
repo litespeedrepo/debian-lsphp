@@ -1,0 +1,2 @@
+sury_version=8.2.37-1+debsuryorg12.1+1
+sury_source=https://packages.sury.org/php/pool/main/p/php8.2/php8.2_8.2.37-1+debsuryorg12.1+1.debian.tar.xz

@@ -24,10 +24,10 @@ index 01a3d54..958a4fe 100644
  		phar_set_32(entry_buffer+4, mytime);
  		phar_set_32(entry_buffer+8, entry->compressed_filesize);
 diff --git a/ext/phar/util.c b/ext/phar/util.c
-index 352819b..7974398 100644
+index e501c2b..2d41796 100644
 --- a/ext/phar/util.c
 +++ b/ext/phar/util.c
-@@ -574,7 +574,7 @@ phar_entry_data *phar_get_or_create_entry_data(char *fname, size_t fname_len, ch
+@@ -603,7 +603,7 @@ phar_entry_data *phar_get_or_create_entry_data(char *fname, size_t fname_len, ch
  
  	phar_add_virtual_dirs(phar, path, path_len);
  	etemp.is_modified = 1;
