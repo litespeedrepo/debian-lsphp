@@ -47,7 +47,7 @@ jobs:
     runs-on: [self-hosted, linux, arm64]
     container:
       image: eggcold/debian-build
-      options: --user root --cap-add SYS_ADMIN --security-opt seccomp=unconfined --security-opt apparmor=unconfined
+      options: --user root --cap-add SYS_ADMIN --security-opt seccomp=unconfined --security-opt apparmor=unconfined --ulimit nofile=1048576:1048576
     strategy:
       matrix:
         package: ${{ fromJSON(format('[{0}]', inputs.package)) }}

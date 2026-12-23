@@ -284,7 +284,7 @@ configure:  debian/control prepared-stamp
 
 
 build: configure 
-	make -j8 
+	make -j$(or $(patsubst parallel=%,%,$(filter parallel=%,$(DEB_BUILD_OPTIONS))),8)
 	touch build-litespeed-stamp
 
 build-arch: build
@@ -335,7 +335,7 @@ install: prepare-files-stamp
 
 
 	mkdir -p debian/tmp/$(LSPHP_INST_DIR)/src/
-	tar -cJf debian/tmp/$(LSPHP_INST_DIR)/src/$(PHP_MODULES_SOURCE).tar.xz ext/
+	XZ_OPT=-T0 tar -cJf debian/tmp/$(LSPHP_INST_DIR)/src/$(PHP_MODULES_SOURCE).tar.xz ext/
 
 
 	# install extra CGI-BIN
