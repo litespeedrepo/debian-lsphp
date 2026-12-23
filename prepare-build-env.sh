@@ -5,7 +5,7 @@
 #
 # Keeps two things in /cache, a folder on the build server that outlives the job:
 #   env/     pbuilder base systems with the build dependencies of lsphp already installed,
-#            one per distro, architecture and list of build dependencies, renewed every 7 days
+#            one per distro, architecture and list of build dependencies, renewed every 45 days
 #   ccache/  compiled files, one cache per distro and architecture. Only rebuilds of a PHP version
 #            benefit: every PHP release changes headers that nearly all files include
 #
@@ -27,7 +27,7 @@ ccache=$cache/ccache/$distro-$arch
 mkdir -p "$cache/env" "$ccache" "$hooks"
 # ccache 3 (focal and older) does not compress by default: the PHP versions would not fit in 1 GB.
 printf '%s\n' 'max_size = 1G' 'compression = true' > "$ccache/ccache.conf"
-find "$cache/env" -type f ! -name '*.lock' -mtime +14 -delete
+find "$cache/env" -type f ! -name '*.lock' -mtime +60 -delete
 
 cat > "$config" <<EOF
 BASETGZ=$base
@@ -38,7 +38,7 @@ EOF
 # Builds of the same distro on this server wait here until the first one has made the base system.
 exec 9> "$base.lock"
 flock 9
-if [ -z "$(find "$base" -mtime -7 2>/dev/null)" ]; then
+if [ -z "$(find "$base" -mtime -45 2>/dev/null)" ]; then
     echo "making $base" >&2
     rm -f "$base".new*
     cp "/var/cache/pbuilder/$distro-$arch-base.tgz" "$base.new"
