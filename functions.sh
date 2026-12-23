@@ -90,7 +90,7 @@ prepare_source(){
 
         cd ..
         #prepare the patched source as orig.tar.xz file
-        tar -cJf php8.4_${version}.orig.tar.xz ${source_folder_name}
+        XZ_OPT=-T0 tar -cJf php8.4_${version}.orig.tar.xz ${source_folder_name}
         ;;
     lsphp${PHP_VERSION_NUMBER}-${PHP_EXTENSION})
         if [ ${PHP_EXTENSION} == 'ioncube' ] ; then
@@ -219,8 +219,11 @@ pbuild_packages(){
           echo " changelog preparation done "
 
           export DISTRO_TEST=${distro}
-          DIST=${dist} ARCH=${arch} pbuilder --update
-          pdebuild --debbuildopts -j8 --architecture ${arch} --buildresult ../build-result/${dist} --pbuilderroot "sudo DIST=${dist} ARCH=${arch}" -- --hookdir $HOME
+          # PBUILDER_CONFIG: ready-made build environment, see prepare-build-env.sh on main
+          if [ -z "${PBUILDER_CONFIG}" ]; then
+              DIST=${dist} ARCH=${arch} pbuilder --update
+          fi
+          pdebuild --debbuildopts -j${BUILD_JOBS:-8} --architecture ${arch} --buildresult ../build-result/${dist} --pbuilderroot "sudo DIST=${dist} ARCH=${arch}" -- --hookdir $HOME ${PBUILDER_CONFIG:+--configfile ${PBUILDER_CONFIG}}
         done
     done
 }
