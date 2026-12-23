@@ -25,7 +25,8 @@ base=$cache/env/$distro-$arch-$key.tar.zst
 ccache=$cache/ccache/$distro-$arch
 
 mkdir -p "$cache/env" "$ccache" "$hooks"
-echo 'max_size = 1G' > "$ccache/ccache.conf"
+# ccache 3 (focal and older) does not compress by default: the PHP versions would not fit in 1 GB.
+printf '%s\n' 'max_size = 1G' 'compression = true' > "$ccache/ccache.conf"
 find "$cache/env" -type f ! -name '*.lock' -mtime +14 -delete
 
 cat > "$config" <<EOF
