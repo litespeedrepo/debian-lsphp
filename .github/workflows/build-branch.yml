@@ -1,7 +1,8 @@
 name: build-branch
 
-# One PHP version for build-all: build every distro and architecture, then upload them together.
-# If any build fails, nothing is uploaded. "Re-run failed jobs" keeps the commit and build numbers.
+# One PHP version for build-all: build every distro and architecture, then release them together.
+# Each build copies its packages to a temp folder on the dev server. If any build fails, none of them
+# get into the repo. "Re-run failed jobs" keeps the commit, the build numbers and the temp folder.
 on:
   workflow_call:
     inputs:
@@ -10,6 +11,9 @@ on:
       arch: { type: string, required: true }
     secrets:
       BUILD_KEY: { required: true }
+
+env:
+  STAGE: ${{ github.run_id }}-${{ inputs.branch }}-${{ inputs.package }}
 
 jobs:
   plan:
@@ -47,6 +51,13 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ needs.plan.outputs.sha }}
+      - uses: actions/checkout@v4
+        with:
+          path: ci
+      - name: check dev server
+        env:
+          BUILD_KEY: ${{ secrets.BUILD_KEY }}
+        run: bash ci/publish.sh check
       - name: build
         env:
           PACKAGE: ${{ inputs.package }}
@@ -56,14 +67,12 @@ jobs:
           cp D05deps "$HOME/"
           cp B92test-pkg "$HOME/"
           bash build.sh "$PACKAGE" ${{ matrix.distro }} ${{ matrix.arch }} --version "$VERSION" --revision ${{ matrix.build }}
-      - uses: actions/upload-artifact@v4
-        with:
-          name: ${{ inputs.branch }}-${{ inputs.package }}-${{ matrix.distro }}-${{ matrix.arch }}
-          path: build/*/*/build-result/*/*.deb
-          if-no-files-found: error
-          overwrite: true
-          compression-level: 0
-          retention-days: 7
+      - name: copy to dev server
+        env:
+          BUILD_KEY: ${{ secrets.BUILD_KEY }}
+          VERSION: ${{ needs.plan.outputs.version }}
+          TARGETS: "${{ matrix.distro }}:${{ matrix.arch }}:${{ matrix.build }}"
+        run: bash ci/publish.sh stage
 
   publish:
     name: upload to dev
@@ -74,14 +83,9 @@ jobs:
       options: --user root
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with:
-          pattern: ${{ inputs.branch }}-${{ inputs.package }}-*
-          path: packages
-      - name: upload
+      - name: release
         env:
           BUILD_KEY: ${{ secrets.BUILD_KEY }}
-          PREFIX: ${{ inputs.branch }}-${{ inputs.package }}
           VERSION: ${{ needs.plan.outputs.version }}
           TARGETS: ${{ needs.plan.outputs.targets }}
-        run: bash publish.sh
+        run: bash publish.sh release
