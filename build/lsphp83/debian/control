@@ -68,6 +68,7 @@ Build-Depends: autoconf (>= 2.63),
                libaspell-dev,
 Build-Conflicts: bind-dev
 Standards-Version: 3.9.6
+Rules-Requires-Root: binary-targets
 Vcs-Git: git://anonscm.debian.org/pkg-php/php.git
 Vcs-Browser: http://anonscm.debian.org/gitweb/?p=pkg-php/php.git
 Homepage: http://www.php.net/
