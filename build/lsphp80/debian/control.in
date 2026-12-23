@@ -67,6 +67,7 @@ Build-Depends: autoconf (>= 2.59),
                zlib1g-dev
 Build-Conflicts: bind-dev
 Standards-Version: 3.9.6
+Rules-Requires-Root: binary-targets
 Vcs-Git: git://anonscm.debian.org/pkg-php/php.git
 Vcs-Browser: http://anonscm.debian.org/gitweb/?p=pkg-php/php.git
 Homepage: http://www.php.net/
@@ -128,7 +129,7 @@ Description: Debug symbols for LSPHP70
 Package: lsphp80-dev
 Depends: autoconf ,
          automake ,
-         libpcre3-dev,
+         libpcre3-dev | libpcre2-dev,
          libssl-dev,
          libtool ,
          lsphp80-common (>= ${source:Version}),
