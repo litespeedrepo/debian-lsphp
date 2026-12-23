@@ -1,10 +1,10 @@
-apcu=5.1.28
+apcu=5.2.0
 igbinary=3.2.16
 imagick=3.8.1
 imap=1.0.3
 ioncube=15.5.1
+mailparse=3.2.2
 memcached=3.4.0
 msgpack=3.0.1
 pear=1.10.18
 redis=6.3.0
-mailparse=3.2.2
