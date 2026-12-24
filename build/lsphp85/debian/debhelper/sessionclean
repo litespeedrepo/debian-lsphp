@@ -1,19 +1,39 @@
-#!/bin/sh -e
-# Delete expired lsphp85 sessions: default directory, plus the save_path configured in php.ini.
-# PHP cannot do it itself: the default directory is not listable (1733).
-php=/usr/local/lsws/lsphp85/bin/php
-ini=/usr/local/lsws/lsphp85/etc/php/8.5/litespeed/php.ini
-default=/var/lib/lsphp85/sessions
-[ -x "$php" ] || exit 0
-conf=$("$php" -c "$ini" -d display_errors=0 -d display_startup_errors=0 -r '
-    $p = explode(";", ini_get("session.save_path"));
-    echo "\n", (int) ceil(ini_get("session.gc_maxlifetime") / 60), " ", count($p) > 1 ? $p[0] + 1 : 1, " ",
-        ini_get("session.save_handler") === "files" ? (end($p) ?: sys_get_temp_dir()) : "";' | tail -n 1)
-read -r min depth dir <<E
-$conf
-E
-clean() {
-    [ ! -d "$1" ] || find -H "$1" -ignore_readdir_race -mindepth 1 -maxdepth "$2" -name 'sess_*' -type f -cmin "+$min" -delete
-}
-clean "$default" 1
-[ -z "$dir" ] || [ "$dir" = "$default" ] || clean "$dir" "$depth"
+#!/bin/sh
+# Delete expired sessions of all installed lsphp versions: the shared default directory, plus the
+# save_path configured in each php.ini. PHP cannot do it itself: the default directory is not
+# listable (1733). Where several versions use the same directory, the longest
+# session.gc_maxlifetime among them applies.
+default=/var/lib/php/sessions
+
+# Purging the php-common package of Debian or Ubuntu deletes /var/lib/php, even while lsphp uses it.
+[ -d "$default" ] || install -d -m 1733 "$default"
+
+# Every installed version has its own cron job, all at the same time. One run cleans for all of them.
+umask 077
+exec 9> /run/lsphp-sessionclean.lock
+flock -n 9 || exit 0
+
+for php in /usr/local/lsws/lsphp[0-9][0-9]/bin/php; do
+    [ -x "$php" ] || continue
+    for ini in "${php%/bin/php}"/etc/php/*/litespeed/php.ini "${php%/bin/php}/etc/php.ini"; do
+        [ ! -f "$ini" ] || break
+    done
+    "$php" -c "$ini" -d display_errors=0 -d display_startup_errors=0 -r '
+        $min = (int) ceil((int) ini_get("session.gc_maxlifetime") / 60);
+        $p = explode(";", ini_get("session.save_path"));
+        $line = function ($depth, $dir) use ($min) {
+            echo "\nlsphp-sessions $min $depth ", realpath($dir) ?: $dir, "\n";
+        };
+        $line(1, $argv[1]);
+        if (ini_get("session.save_handler") === "files") {
+            $line(count($p) > 1 ? (int) $p[0] + 1 : 1, end($p) ?: sys_get_temp_dir());
+        }' "$default"
+done | awk '$1 == "lsphp-sessions" {
+    min = $2; depth = $3
+    sub(/^[^ ]+ [^ ]+ [^ ]+ /, "")
+    if (min + 0 > m[$0] + 0) m[$0] = min
+    if (depth + 0 > d[$0] + 0) d[$0] = depth
+} END { for (dir in d) print m[dir] + 0, d[dir], dir }' | while read -r min depth dir; do
+    [ ! -d "$dir" ] ||
+        find -H "$dir" -ignore_readdir_race -mindepth 1 -maxdepth "$depth" -name 'sess_*' -type f -cmin "+$min" -delete
+done
