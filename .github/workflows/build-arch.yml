@@ -19,9 +19,10 @@ on:
 env:
   STAGE: ${{ github.run_id }}-${{ inputs.branch }}-${{ inputs.package }}-${{ inputs.arch }}
 
+# GitHub's job list hides the group these jobs are in, so their names include the architecture.
 jobs:
   build:
-    name: ${{ matrix.distro }} build ${{ matrix.build }}
+    name: ${{ inputs.arch }} ${{ matrix.distro }} build ${{ matrix.build }}
     runs-on: [self-hosted, linux, "${{ matrix.runner }}"]
     container:
       image: eggcold/debian-build
@@ -74,7 +75,7 @@ jobs:
         run: bash ci/publish.sh stage
 
   publish:
-    name: upload to dev
+    name: ${{ inputs.arch }} upload to dev
     needs: build
     runs-on: [self-hosted, linux]
     container:
