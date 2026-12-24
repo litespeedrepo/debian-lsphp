@@ -113,7 +113,7 @@ sury_source() {
 
 # Returns 0 when there is something to verify and commit, 1 when the branch is done.
 sync_branch() {
-    local dir=$WT/build/lsphp$NN version srcdir sha name tarball entry extra s reason n was excluded= stale= sess=0
+    local dir=$WT/build/lsphp$NN version srcdir sha name tarball entry extra s reason n was excluded= stale=
     local exclude=$dir/sury-exclude patches=$dir/patches sury=$RUN/sury/debian/patches new=$RUN/new
 
     if [ -n "$SEED_EXCLUDE" ]; then
@@ -164,17 +164,6 @@ sync_branch() {
             continue
         fi
         [ "$STRIPPED" = 0 ] || item "strip sapi/litespeed hunks from $entry"
-        if LC_ALL=C grep -aqE '^\+.*/var/lib/php/sessions' "$new/$entry"; then
-            LC_ALL=C sed -e '/^+++ /b' -e "/^+/s|/var/lib/php/sessions|/var/lib/lsphp$NN/sessions|g" \
-                "$new/$entry" > "$RUN/tmp" && mv "$RUN/tmp" "$new/$entry"
-        fi
-        if [ "$s" = session_save_path.patch ]; then
-            if ! LC_ALL=C grep -aqE "^\+.*\"session\.save_path\".*\"/var/lib/lsphp$NN/sessions\"" "$new/$entry"; then
-                finish FAILED "session_save_path: path not found"
-                return 1
-            fi
-            sess=1
-        fi
         echo "$entry" >> "$new/series"
         grep -qxF "$s" "$RUN/old-slugs" || item "add $entry"
     done < "$sury/series"
@@ -207,7 +196,6 @@ sync_branch() {
         printf -- '- source: %s (sha256 %s)\n' "$SURY_MIRROR/$srcdir/$name" "$sha"
         printf -- '- %s patches applied (was %s)\n' "$n" "$was"
         [ -z "$excluded" ] || printf -- '- excluded per sury-exclude: %s\n' "$excluded"
-        [ "$sess" = 0 ] || printf -- '- session.save_path defaults to /var/lib/lsphp%s/sessions\n' "$NN"
         cat "$RUN/items"
     } > "$RUN/msg"
 }
@@ -250,7 +238,7 @@ test -f $p/lib/php/build/phpize.m4
 cd /tmp/cal; $(ls $p/bin/phpize* | head -n 1); ./configure --with-php-config=$(ls $p/bin/php-config* | head -n 1); make
 # sessions: default path, writable by an unprivileged user, cleaned up by the real cron job
 cd /
-s=/var/lib/lsphp$NN/sessions
+s=/var/lib/php/sessions
 [ "$($p/bin/php -n -r 'echo ini_get("session.save_path");')" = $s ]
 [ "$($p/bin/php -r 'echo ini_get("session.gc_probability");')" = 0 ]
 [ "$(stat -c '%a %U:%G' $s)" = '1733 root:root' ]
@@ -258,7 +246,7 @@ runuser -u nobody -- $p/bin/php -n -r 'session_start(); $_SESSION["x"] = 1; sess
 ls $s/sess_*; $p/bin/sessionclean; ls $s/sess_*
 sed -i -E 's/^session\.gc_maxlifetime.*/session.gc_maxlifetime = 1/' $ini
 mkdir -p /srv/alt; touch /srv/alt/sess_x; printf '\nsession.save_path = "/srv/alt"\n' >> $ini
-sed -i 's/^09,39/*/' /etc/cron.d/lsphp$NN-common; cron
+sed -i 's/^[0-9,]*/*/' /etc/cron.d/lsphp$NN-common; cron
 sleep 200
 [ -z "$(ls $s/sess_* /srv/alt/sess_* 2>/dev/null)" ]
 echo "=== smoke test passed"
