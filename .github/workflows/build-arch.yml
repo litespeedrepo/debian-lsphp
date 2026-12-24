@@ -1,0 +1,90 @@
+name: build-arch
+
+# One PHP version on one architecture for build-branch: build every distro, then release them together.
+# Each build copies its packages to a temp folder on the dev server. If any build fails, none of them
+# get into the repo. "Re-run failed jobs" keeps the commit, the build numbers and the temp folder.
+on:
+  workflow_call:
+    inputs:
+      package: { type: string, required: true }
+      branch: { type: string, required: true }
+      arch: { type: string, required: true }
+      sha: { type: string, required: true }
+      version: { type: string, required: true }
+      targets: { type: string, required: true }
+      jobs: { type: string, required: true }
+    secrets:
+      BUILD_KEY: { required: true }
+
+env:
+  STAGE: ${{ github.run_id }}-${{ inputs.branch }}-${{ inputs.package }}-${{ inputs.arch }}
+
+jobs:
+  build:
+    name: ${{ matrix.distro }} build ${{ matrix.build }}
+    runs-on: [self-hosted, linux, "${{ matrix.runner }}"]
+    container:
+      image: eggcold/debian-build
+      # Without the open-file limit, fakeroot stalls for minutes on servers where Docker allows a billion files.
+      options: --user root --cap-add SYS_ADMIN --security-opt seccomp=unconfined --security-opt apparmor=unconfined --ulimit nofile=1048576:1048576
+      volumes:
+        - /var/cache/lsphp-build:/cache
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(inputs.jobs) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.sha }}
+      - uses: actions/checkout@v4
+        with:
+          path: ci
+      - name: check dev server
+        env:
+          BUILD_KEY: ${{ secrets.BUILD_KEY }}
+        run: bash ci/publish.sh check
+      - name: check build server
+        run: |
+          cores=$(nproc) memory=$(awk '/^MemTotal/ { print int($2 / 1048576) + 1 }' /proc/meminfo)
+          echo "$cores cores, $memory GB memory, load $(cut -d' ' -f1-3 /proc/loadavg), open files $(ulimit -n)"
+          df -h /cache
+          echo "BUILD_JOBS=$((cores < memory ? cores : memory))" >> "$GITHUB_ENV"
+      - name: prepare build environment
+        if: inputs.package == 'lsphp'
+        run: |
+          config=$(bash ci/prepare-build-env.sh ${{ matrix.distro }} ${{ matrix.arch }} "$BRANCH")
+          echo "PBUILDER_CONFIG=$config" >> "$GITHUB_ENV"
+        env:
+          BRANCH: ${{ inputs.branch }}
+      - name: build
+        env:
+          PACKAGE: ${{ inputs.package }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          cp /root/.pbuilderrc "$HOME/"
+          cp D05deps "$HOME/"
+          cp B92test-pkg "$HOME/"
+          bash build.sh "$PACKAGE" ${{ matrix.distro }} ${{ matrix.arch }} --version "$VERSION" --revision ${{ matrix.build }}
+      - name: copy to dev server
+        env:
+          BUILD_KEY: ${{ secrets.BUILD_KEY }}
+          VERSION: ${{ inputs.version }}
+          TARGETS: "${{ matrix.distro }}:${{ matrix.arch }}:${{ matrix.build }}"
+        run: bash ci/publish.sh stage
+
+  publish:
+    name: upload to dev
+    needs: build
+    runs-on: [self-hosted, linux]
+    container:
+      image: eggcold/debian-build
+      options: --user root
+    steps:
+      - uses: actions/checkout@v4
+      - name: release
+        env:
+          BUILD_KEY: ${{ secrets.BUILD_KEY }}
+          VERSION: ${{ inputs.version }}
+          TARGETS: ${{ inputs.targets }}
+        run: bash publish.sh release

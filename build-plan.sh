@@ -106,12 +106,14 @@ for branch in ${branches//,/ }; do
     done
     echo "| $branch | $version | $cells |" >> "$table"
     jq -cn --arg branch "$branch" --arg sha "$sha" --arg version "$version" --arg targets "${targets[*]}" '
-        {$branch, $sha, $version, $targets, jobs: [$targets | split(" ")[] | split(":")
-            | {distro: .[0], arch: .[1], build: .[2], runner: {amd64: "x64", arm64: "arm64"}[.[1]]}]}' >> "$plan"
+        {$branch, $sha, $version, arches: [$targets | split(" ")[] | split(":")
+            | {distro: .[0], arch: .[1], build: .[2], runner: {amd64: "x64", arm64: "arm64"}[.[1]]}]
+            | group_by(.arch)
+            | map({arch: .[0].arch, targets: map("\(.distro):\(.arch):\(.build)") | join(" "), jobs: .})}' >> "$plan"
 done
 [ -s "$plan" ] || die "nothing to build for $package"
 
-printf '\n%s jobs\n' "$(jq -s 'map(.jobs | length) | add' "$plan")" >> "$table"
+printf '\n%s jobs\n' "$(jq -s 'map(.arches[].jobs | length) | add' "$plan")" >> "$table"
 cat "$table" >&2
 [ -z "${GITHUB_STEP_SUMMARY:-}" ] || cat "$table" >> "$GITHUB_STEP_SUMMARY"
 jq -cs . "$plan"

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Prepare a fast lsphp build on this server: build-branch.yml runs it before build.sh.
+# Prepare a fast lsphp build on this server: build-arch.yml runs it before build.sh.
 #
 #   prepare-build-env.sh <distro> <arch> <branch>     run from the checkout of the PHP branch
 #

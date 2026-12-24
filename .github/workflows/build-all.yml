@@ -2,7 +2,8 @@ name: build-all
 run-name: "${{ inputs.package }}: ${{ inputs.branches }}, ${{ inputs.arch }}${{ inputs.dry_run && ' (dry run)' || '' }}"
 
 # Builds the current version of every PHP branch with a new build number, for the distros in
-# build-distros.txt, and uploads each PHP version to the dev repo once all of its builds pass.
+# build-distros.txt. Each PHP version is uploaded to the dev repo per architecture, once all of its
+# builds for that architecture pass.
 on:
   workflow_dispatch:
     inputs:

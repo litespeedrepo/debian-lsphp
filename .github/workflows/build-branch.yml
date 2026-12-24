@@ -1,8 +1,7 @@
 name: build-branch
 
-# One PHP version for build-all: build every distro and architecture, then release them together.
-# Each build copies its packages to a temp folder on the dev server. If any build fails, none of them
-# get into the repo. "Re-run failed jobs" keeps the commit, the build numbers and the temp folder.
+# One PHP version for build-all: pick the commit, version and build numbers once, then build and
+# release each architecture on its own, so neither waits for the other.
 on:
   workflow_call:
     inputs:
@@ -12,17 +11,13 @@ on:
     secrets:
       BUILD_KEY: { required: true }
 
-env:
-  STAGE: ${{ github.run_id }}-${{ inputs.branch }}-${{ inputs.package }}
-
 jobs:
   plan:
     runs-on: ubuntu-latest
     outputs:
       sha: ${{ steps.plan.outputs.sha }}
       version: ${{ steps.plan.outputs.version }}
-      targets: ${{ steps.plan.outputs.targets }}
-      jobs: ${{ steps.plan.outputs.jobs }}
+      arches: ${{ steps.plan.outputs.arches }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -34,74 +29,23 @@ jobs:
           ARCH: ${{ inputs.arch }}
         run: |
           plan=$(./build-plan.sh "$PACKAGE" "$BRANCH" "$ARCH")
-          jq -r '.[0] | "sha=\(.sha)", "version=\(.version)", "targets=\(.targets)", "jobs=\(.jobs | tojson)"' <<<"$plan" >> "$GITHUB_OUTPUT"
+          jq -r '.[0] | "sha=\(.sha)", "version=\(.version)", "arches=\(.arches | tojson)"' <<<"$plan" >> "$GITHUB_OUTPUT"
 
   build:
     needs: plan
-    name: ${{ matrix.distro }} ${{ matrix.arch }} build ${{ matrix.build }}
-    runs-on: [self-hosted, linux, "${{ matrix.runner }}"]
-    container:
-      image: eggcold/debian-build
-      # Without the open-file limit, fakeroot stalls for minutes on servers where Docker allows a billion files.
-      options: --user root --cap-add SYS_ADMIN --security-opt seccomp=unconfined --security-opt apparmor=unconfined --ulimit nofile=1048576:1048576
-      volumes:
-        - /var/cache/lsphp-build:/cache
     strategy:
       fail-fast: false
       matrix:
-        include: ${{ fromJSON(needs.plan.outputs.jobs) }}
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ needs.plan.outputs.sha }}
-      - uses: actions/checkout@v4
-        with:
-          path: ci
-      - name: check dev server
-        env:
-          BUILD_KEY: ${{ secrets.BUILD_KEY }}
-        run: bash ci/publish.sh check
-      - name: check build server
-        run: |
-          cores=$(nproc) memory=$(awk '/^MemTotal/ { print int($2 / 1048576) + 1 }' /proc/meminfo)
-          echo "$cores cores, $memory GB memory, load $(cut -d' ' -f1-3 /proc/loadavg), open files $(ulimit -n)"
-          df -h /cache
-          echo "BUILD_JOBS=$((cores < memory ? cores : memory))" >> "$GITHUB_ENV"
-      - name: prepare build environment
-        if: inputs.package == 'lsphp'
-        run: |
-          config=$(bash ci/prepare-build-env.sh ${{ matrix.distro }} ${{ matrix.arch }} "$BRANCH")
-          echo "PBUILDER_CONFIG=$config" >> "$GITHUB_ENV"
-        env:
-          BRANCH: ${{ inputs.branch }}
-      - name: build
-        env:
-          PACKAGE: ${{ inputs.package }}
-          VERSION: ${{ needs.plan.outputs.version }}
-        run: |
-          cp /root/.pbuilderrc "$HOME/"
-          cp D05deps "$HOME/"
-          cp B92test-pkg "$HOME/"
-          bash build.sh "$PACKAGE" ${{ matrix.distro }} ${{ matrix.arch }} --version "$VERSION" --revision ${{ matrix.build }}
-      - name: copy to dev server
-        env:
-          BUILD_KEY: ${{ secrets.BUILD_KEY }}
-          VERSION: ${{ needs.plan.outputs.version }}
-          TARGETS: "${{ matrix.distro }}:${{ matrix.arch }}:${{ matrix.build }}"
-        run: bash ci/publish.sh stage
-
-  publish:
-    name: upload to dev
-    needs: [plan, build]
-    runs-on: [self-hosted, linux]
-    container:
-      image: eggcold/debian-build
-      options: --user root
-    steps:
-      - uses: actions/checkout@v4
-      - name: release
-        env:
-          BUILD_KEY: ${{ secrets.BUILD_KEY }}
-          VERSION: ${{ needs.plan.outputs.version }}
-          TARGETS: ${{ needs.plan.outputs.targets }}
-        run: bash publish.sh release
+        include: ${{ fromJSON(needs.plan.outputs.arches) }}
+    name: ${{ matrix.arch }}
+    uses: ./.github/workflows/build-arch.yml
+    with:
+      package: ${{ inputs.package }}
+      branch: ${{ inputs.branch }}
+      arch: ${{ matrix.arch }}
+      sha: ${{ needs.plan.outputs.sha }}
+      version: ${{ needs.plan.outputs.version }}
+      targets: ${{ matrix.targets }}
+      jobs: ${{ toJSON(matrix.jobs) }}
+    secrets:
+      BUILD_KEY: ${{ secrets.BUILD_KEY }}
